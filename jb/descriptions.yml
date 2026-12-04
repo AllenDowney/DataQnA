@@ -115,3 +115,7 @@ dual_choice: >-
 poisson_umm: >-
   Are ums a Poisson process? Checking a YouTube video's claim with the coefficient of
   variation, tail distributions with error bounds, and serial correlation.
+
+immortal_time: >-
+  Do complications after an LVAD raise mortality? Immortal time bias, time-dependent
+  Cox models, landmark analysis, and a Bayesian multistate model, on simulated data.

@@ -38,3 +38,4 @@ parts:
   - file: log_heterosked.ipynb
   - file: standardize.ipynb
   - file: unlabeled_litters.ipynb
+  - file: immortal_time.ipynb
