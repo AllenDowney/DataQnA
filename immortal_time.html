@@ -1,0 +1,1848 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Do complications after an LVAD raise mortality? Immortal time bias, time-dependent Cox models, landmark analysis, and a Bayesian multistate model, on simulated data." name="description" />
+<meta property="og:title" content="Immortal Time: Complications, Survival, and Multistate Models" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://allendowney.github.io/DataQnA/immortal_time.html" />
+<meta property="og:site_name" content="Data Q&A" />
+<meta property="og:description" content="Do complications after an LVAD raise mortality? Immortal time bias, time-dependent Cox models, landmark analysis, and a Bayesian multistate model, on simulated data." />
+<meta property="og:image:width" content="1146" />
+<meta property="og:image:height" content="600" />
+<meta property="og:image" content="https://allendowney.github.io/DataQnA/_images/social_previews/summary_immortal_time_4dfce772.png" />
+<meta property="og:image:alt" content="Here’s a question from Cross Validated, the statistics Q&amp;A site: I am analysing a cohort of patients receiving a durable left ventricular assist device (LVAD). […] I would like to assess whethe..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Immortal Time: Complications, Survival, and Multistate Models &#8212; Data Q&amp;A</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=13237357" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js?v=4a39c7ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'immortal_time';</script>
+    <link rel="canonical" href="https://allendowney.github.io/DataQnA/immortal_time.html" />
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="Time to a Milestone When You Can’t Tell the Subjects Apart" href="unlabeled_litters.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Data Q&A</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="index.html">
+                    Data Q&A: Answering the Real Questions with Python
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Probability and distributions</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="pmf_and_pdf.html">PMFs and PDFs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="likelihood.html">Density and Likelihood</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gambler.html">Gamblers and Large Numbers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hazard.html">Hazard and Survival</a></li>
+<li class="toctree-l1"><a class="reference internal" href="poisson_process.html">Poisson Processes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="poisson_umm.html">Do People Um at Random?</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Summarizing data</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="standard_dev.html">Which Standard Deviation?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="count_data.html">Standard deviation of a count variable</a></li>
+<li class="toctree-l1"><a class="reference internal" href="percentile_rank.html">What is a Percentile Rank?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="likert_mean.html">Likert scale analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="combine_risk.html">Combining Risks</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Estimation and uncertainty</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="confidence.html">What does a confidence interval mean?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="proportions.html">Bootstrapping a Proportion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="harmonic.html">Bootstrapping the harmonic mean</a></li>
+<li class="toctree-l1"><a class="reference internal" href="low_percentile.html">Bootstrapping percentiles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gauss_bayes.html">Estimation with Small Samples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="resample_logit.html">Resampling and Logistic Regression</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Testing, sample size, and experiments</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="test_percentile.html">Testing percentiles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="diff_slope.html">Testing a Difference in Slopes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bernoulli.html">Bernoulli’s Sample Size</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sample_size.html">Sample Size Selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dual_choice.html">Up or Down? Three Experiments, One Question</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Regression and models</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="corr_trend.html">What does “strength” mean?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="good_model.html">How Good is This Model?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="log_heterosked.html">Logarithms and heteroskedasticity</a></li>
+<li class="toctree-l1"><a class="reference internal" href="standardize.html">Standardization and Normalization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="unlabeled_litters.html">Time to a Milestone When You Can’t Tell the Subjects Apart</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Immortal Time: Complications, Survival, and Multistate Models</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+<a href="https://github.com/AllenDowney/DataQnA" target="_blank"
+   class="btn btn-sm btn-source-repository-button"
+   title="Source repository"
+   data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+
+</a>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/immortal_time.ipynb" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Immortal Time: Complications, Survival, and Multistate Models</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-simulation">The simulation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ever-vs-never">Ever vs never</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#time-dependent-cox">Time-dependent Cox</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#landmark-analysis">Landmark analysis</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#why-not-report-landmark-hazard-ratios">Why not report landmark hazard ratios?</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#multistate-model">Multistate model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dynamic-predictions">Dynamic predictions</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pros-and-cons-of-the-multistate-model">Pros and cons of the multistate model</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#discussion">Discussion</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="immortal-time-complications-survival-and-multistate-models">
+<h1>Immortal Time: Complications, Survival, and Multistate Models<a class="headerlink" href="#immortal-time-complications-survival-and-multistate-models" title="Link to this heading">#</a></h1>
+<p>Here’s a <a class="reference external" href="https://stats.stackexchange.com/questions/678897">question from Cross Validated</a>, the statistics Q&amp;A site:</p>
+<blockquote>
+<div><p>I am analysing a cohort of patients receiving a durable left ventricular assist device (LVAD). […] I would like to assess whether complications such as gastrointestinal bleeding, neurological events, device-related infection, and device dysfunction are associated with subsequent mortality. […]</p>
+<p>If I classify patients as having “ever” or “never” experienced a complication, those in the first group must have survived long enough to experience it. […] I am considering a Cox model with time-dependent covariates, but I have also been reading about landmark analysis. […] Would landmark analysis be useful, either on its own or as a complement? If so, how would you justify the choice of landmark time – for example, 90, 180, or 365 days after implantation?</p>
+</div></blockquote>
+<p>An LVAD is a pump implanted to support a failing heart. Patients who have one are at risk of complications – bleeding, strokes, infections, and problems with the device – and the question is whether patients who have a complication are more likely to die afterward.</p>
+<p>The OP has already spotted the trap. A patient who has a complication had to be alive when it happened, so if we put patients into “ever” and “never” groups, the “ever” group gets credit for the time before the complication, when they were alive by definition. That time is called <strong>immortal time</strong>, and it can make a harmful complication look harmless, or even protective.</p>
+<p>The data aren’t available, so I’ll simulate a cohort where we know the truth: complications double the hazard of death. Then I’ll run four analyses, each answering a different question:</p>
+<ol class="arabic simple">
+<li><p>Ever vs never, which shows the bias.</p></li>
+<li><p>A Cox model with a time-dependent covariate, which answers the question about association.</p></li>
+<li><p>Landmark analysis, which answers a question about prediction.</p></li>
+<li><p>A multistate model, which answers both.</p></li>
+</ol>
+<p>The main lesson is that the time-dependent Cox model and the landmark analysis estimate different things, and the choice between them depends on the question.</p>
+<p><a class="reference external" href="https://colab.research.google.com/github/AllenDowney/DataQnA/blob/main/nb/immortal_time.ipynb">Click here to run this notebook on Colab</a>.</p>
+<p>I’ll download a utilities module with some of my frequently-used functions, install PyMC if we’re running on Colab, and then import the libraries we’ll need.</p>
+<div class="cell tag_remove-print tag_hide-cell docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell content</p>
+<p class="expanded admonition-title">Hide code cell content</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">os.path</span><span class="w"> </span><span class="kn">import</span> <span class="n">basename</span><span class="p">,</span> <span class="n">exists</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">download</span><span class="p">(</span><span class="n">url</span><span class="p">):</span>
+    <span class="n">filename</span> <span class="o">=</span> <span class="n">basename</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">exists</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">urllib.request</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlretrieve</span>
+
+        <span class="n">local</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">urlretrieve</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Downloaded "</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">local</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">filename</span>
+
+<span class="n">download</span><span class="p">(</span><span class="s1">'https://github.com/AllenDowney/DataQnA/raw/main/nb/utils.py'</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+</details>
+</div>
+<div class="cell tag_remove-print tag_hide-cell docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell content</p>
+<p class="expanded admonition-title">Hide code cell content</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># on Colab, upgrade the sampling stack together (PyMC 6 uses nutpie when it's installed)</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="k">if</span> <span class="s2">"google.colab"</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">:</span>
+    <span class="o">%</span><span class="k">pip</span> install -q "pymc&gt;=6" "arviz&gt;=1.1" nutpie
+</pre></div>
+</div>
+</div>
+</details>
+</div>
+<div class="cell tag_remove-print tag_hide-cell docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell content</p>
+<p class="expanded admonition-title">Hide code cell content</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">legacy</span><span class="o">=</span><span class="s1">'1.25'</span><span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pymc</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pm</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">statsmodels.api</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sm</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">expm</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">statsmodels.duration.hazard_regression</span><span class="w"> </span><span class="kn">import</span> <span class="n">PHReg</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">decorate</span>
+
+<span class="n">BLUE</span><span class="p">,</span> <span class="n">ORANGE</span><span class="p">,</span> <span class="n">GRAY</span> <span class="o">=</span> <span class="s2">"#2a78d6"</span><span class="p">,</span> <span class="s2">"#eb6834"</span><span class="p">,</span> <span class="s2">"#888888"</span>
+</pre></div>
+</div>
+</div>
+</details>
+</div>
+<section id="the-simulation">
+<h2>The simulation<a class="headerlink" href="#the-simulation" title="Link to this heading">#</a></h2>
+<p>I’ll model each patient as being in one of three states: alive without a complication (state 0), alive after a complication (state 1), or dead. There are three transitions:</p>
+<ul class="simple">
+<li><p>complication, from state 0 to state 1, with hazard <span class="math notranslate nohighlight">\(\lambda(t)\)</span>;</p></li>
+<li><p>death without a complication, from state 0, with hazard <span class="math notranslate nohighlight">\(\mu(t)\)</span>;</p></li>
+<li><p>death after a complication, from state 1, with hazard <span class="math notranslate nohighlight">\(\mu(t) \cdot \text{HR}\)</span>.</p></li>
+</ul>
+<p>Time <span class="math notranslate nohighlight">\(t\)</span> is days since implantation, and I’ll set the hazard ratio, HR, to 2: in this simulation, a complication doubles the instantaneous hazard of death. That doesn’t mean it doubles the probability of dying in any particular period; we’ll see how those differ.</p>
+<p>To make the hazards realistic, I chose them to match the <a class="reference external" href="https://doi.org/10.1056/NEJMoa1900486">MOMENTUM 3 trial</a> of a current LVAD (the HeartMate 3 arm, 515 patients followed for 2 years, from the paper and its supplementary appendix):</p>
+<ul class="simple">
+<li><p>Survival was about 97% at 1 month, 93% at 3 months, 90% at 6 months, 86.6% at 1 year, and 79.0% at 2 years.</p></li>
+<li><p>The hazard of a first major bleed was highest right after surgery and fell steadily for 18 months; strokes followed a similar pattern. I used that shape for the hazard of a first complication.</p></li>
+<li><p>Over 2 years, 58% of patients had an infection, 25% a gastrointestinal bleed, 10% a stroke, and 12% another neurologic event. The trial doesn’t report how many had at least one, and these are proportions of patients observed to have an event before transplant or the end of follow-up, so they understate the probability of an event. Taking both into account, I assumed that, without censoring, 70% of patients would have at least one complication by 2 years.</p></li>
+<li><p>23% of patients received a heart transplant within 2 years. In this simulation, transplants and withdrawals are censored at a constant rate, chosen so that 23% of patients would be censored by 2 years if none died.</p></li>
+</ul>
+<p>So the simulation is calibrated to the trial approximately, which is all we need here: it doesn’t have to match the trial exactly, only to be realistic.</p>
+<p>The hazards are constant within five intervals – 0-30 days, 30-90, 90-180, 180-365, and 365-730 – so they are easy to simulate and, later, easy to estimate. Here are the rates, in events per patient-year.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">edges</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">90</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">365</span><span class="p">,</span> <span class="mi">730</span><span class="p">])</span>
+<span class="n">widths</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">edges</span><span class="p">)</span>
+
+<span class="n">lam</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.83</span><span class="p">,</span> <span class="mf">1.52</span><span class="p">,</span> <span class="mf">1.12</span><span class="p">,</span> <span class="mf">0.71</span><span class="p">,</span> <span class="mf">0.35</span><span class="p">])</span> <span class="o">/</span> <span class="mi">365</span>    <span class="c1"># complication</span>
+<span class="n">mu</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.35</span><span class="p">,</span> <span class="mf">0.21</span><span class="p">,</span> <span class="mf">0.095</span><span class="p">,</span> <span class="mf">0.049</span><span class="p">,</span> <span class="mf">0.055</span><span class="p">])</span> <span class="o">/</span> <span class="mi">365</span>  <span class="c1"># death without a complication</span>
+<span class="n">hr</span> <span class="o">=</span> <span class="mf">2.0</span>                                               <span class="c1"># hazard ratio after a complication</span>
+<span class="n">cens_rate</span> <span class="o">=</span> <span class="mf">0.13</span> <span class="o">/</span> <span class="mi">365</span>                                 <span class="c1"># transplant and withdrawal</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">plot_rates</span><span class="p">(</span><span class="n">rates</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">):</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">stairs</span><span class="p">(</span><span class="n">rates</span> <span class="o">*</span> <span class="mi">365</span><span class="p">,</span> <span class="n">edges</span><span class="p">,</span> <span class="n">baseline</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
+
+
+<span class="n">plot_rates</span><span class="p">(</span><span class="n">lam</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">GRAY</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"complication"</span><span class="p">)</span>
+<span class="n">plot_rates</span><span class="p">(</span><span class="n">mu</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">BLUE</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"death, no complication"</span><span class="p">)</span>
+<span class="n">plot_rates</span><span class="p">(</span><span class="n">mu</span> <span class="o">*</span> <span class="n">hr</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">ORANGE</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"death after a complication"</span><span class="p">)</span>
+<span class="n">decorate</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Days since implantation"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Hazard (per patient-year)"</span><span class="p">,</span> <span class="n">yscale</span><span class="o">=</span><span class="s2">"log"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/4c6d628eacb42a9201ed2620d5ddafb4e7cb86a602194c1c8305c945b4d5ce70.png" src="_images/4c6d628eacb42a9201ed2620d5ddafb4e7cb86a602194c1c8305c945b4d5ce70.png" />
+</div>
+</div>
+<p>Complications are much more common than deaths, especially in the first few months. Both hazards fall over time.</p>
+<p>To compute probabilities from these hazards, I’ll use the transition matrix. For a period of length <span class="math notranslate nohighlight">\(\Delta t\)</span> when the hazards are constant, the probabilities of moving between states are given by the matrix exponential, <span class="math notranslate nohighlight">\(\exp(Q \Delta t)\)</span>, where <span class="math notranslate nohighlight">\(Q\)</span> is the matrix of transition rates. To make it easy to count deaths with and without a complication, I’ll split death into two states, so the matrix is 4×4.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">rate_matrix</span><span class="p">(</span><span class="n">lam_j</span><span class="p">,</span> <span class="n">mu_j</span><span class="p">,</span> <span class="n">hr</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Transition rates among: no complication, complication, died (no comp), died (comp)."""</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span>
+        <span class="p">[</span><span class="o">-</span><span class="p">(</span><span class="n">lam_j</span> <span class="o">+</span> <span class="n">mu_j</span><span class="p">),</span> <span class="n">lam_j</span><span class="p">,</span> <span class="n">mu_j</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+        <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="n">mu_j</span> <span class="o">*</span> <span class="n">hr</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">mu_j</span> <span class="o">*</span> <span class="n">hr</span><span class="p">],</span>
+        <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+        <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+    <span class="p">])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">transition_matrix</span><span class="p">(</span><span class="n">lam</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">hr</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""P[a, b] is the probability of being in state b at time t, given state a at time s."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">edges</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">s</span> <span class="o">&lt;=</span> <span class="n">t</span> <span class="o">&lt;=</span> <span class="n">edges</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The model only covers days 0 to 730"</span><span class="p">)</span>
+    <span class="n">P</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">widths</span><span class="p">)):</span>
+        <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">edges</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">s</span><span class="p">),</span> <span class="nb">min</span><span class="p">(</span><span class="n">edges</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">],</span> <span class="n">t</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">hi</span> <span class="o">&gt;</span> <span class="n">lo</span><span class="p">:</span>
+            <span class="n">P</span> <span class="o">=</span> <span class="n">P</span> <span class="o">@</span> <span class="n">expm</span><span class="p">(</span><span class="n">rate_matrix</span><span class="p">(</span><span class="n">lam</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">mu</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">hr</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">hi</span> <span class="o">-</span> <span class="n">lo</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">P</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Here’s what the model implies at the times the trial reported.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">model_summary</span><span class="p">(</span><span class="n">lam</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">hr</span><span class="p">):</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">edges</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">transition_matrix</span><span class="p">(</span><span class="n">lam</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">hr</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">t</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">rows</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"survival"</span><span class="p">:</span> <span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+            <span class="s2">"had a complication"</span><span class="p">:</span> <span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">p</span><span class="p">[</span><span class="mi">3</span><span class="p">],</span>
+            <span class="s2">"died, no complication"</span><span class="p">:</span> <span class="n">p</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span>
+            <span class="s2">"died after a complication"</span><span class="p">:</span> <span class="n">p</span><span class="p">[</span><span class="mi">3</span><span class="p">],</span>
+        <span class="p">}</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"day"</span><span class="p">)</span>
+
+
+<span class="n">model_summary</span><span class="p">(</span><span class="n">lam</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">hr</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>survival</th>
+      <th>had a complication</th>
+      <th>died, no complication</th>
+      <th>died after a complication</th>
+    </tr>
+    <tr>
+      <th>day</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>30</th>
+      <td>0.970</td>
+      <td>0.138</td>
+      <td>0.026</td>
+      <td>0.004</td>
+    </tr>
+    <tr>
+      <th>90</th>
+      <td>0.929</td>
+      <td>0.320</td>
+      <td>0.051</td>
+      <td>0.019</td>
+    </tr>
+    <tr>
+      <th>180</th>
+      <td>0.899</td>
+      <td>0.470</td>
+      <td>0.064</td>
+      <td>0.037</td>
+    </tr>
+    <tr>
+      <th>365</th>
+      <td>0.865</td>
+      <td>0.609</td>
+      <td>0.074</td>
+      <td>0.061</td>
+    </tr>
+    <tr>
+      <th>730</th>
+      <td>0.788</td>
+      <td>0.700</td>
+      <td>0.088</td>
+      <td>0.124</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>Survival matches the trial, and the probability of a complication by 2 years is 70%, as assumed. (These are probabilities without censoring; the proportions observed in a censored cohort would be smaller.) Notice that most of the early deaths are deaths without a complication: in the first month, patients are more likely to die than to have a complication and then die. That’s where the immortal time comes from.</p>
+<p>Now let’s simulate a cohort of 1000 patients. From state 0, complication and death compete: the time of the first event depends on the sum of the two hazards; which event it is depends on their relative sizes. The following function finds the time when the cumulative hazard reaches a random value from an exponential distribution, which is a standard way to generate event times when the hazard varies over time.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">event_times</span><span class="p">(</span><span class="n">rates</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">rng</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Times of events with piecewise-constant rates, starting at `start` (inf if after 730)."""</span>
+    <span class="n">cum_hazard</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([[</span><span class="mi">0</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">rates</span> <span class="o">*</span> <span class="n">widths</span><span class="p">)])</span>
+    <span class="n">goal</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">edges</span><span class="p">,</span> <span class="n">cum_hazard</span><span class="p">)</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">start</span><span class="p">))</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">goal</span><span class="p">,</span> <span class="n">cum_hazard</span><span class="p">,</span> <span class="n">edges</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">goal</span> <span class="o">&gt;</span> <span class="n">cum_hazard</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">hr</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">state</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Simulate complication and death times (inf if none by day 730)."""</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">start</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">state</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">),</span> <span class="n">event_times</span><span class="p">(</span><span class="n">mu</span> <span class="o">*</span> <span class="n">hr</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+
+    <span class="n">t0</span> <span class="o">=</span> <span class="n">event_times</span><span class="p">(</span><span class="n">lam</span> <span class="o">+</span> <span class="n">mu</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+    <span class="n">j</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="n">t0</span><span class="p">,</span> <span class="n">side</span><span class="o">=</span><span class="s2">"right"</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">widths</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">is_comp</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">t0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">lam</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">/</span> <span class="p">(</span><span class="n">lam</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">+</span> <span class="n">mu</span><span class="p">[</span><span class="n">j</span><span class="p">]))</span>
+
+    <span class="n">t_death</span> <span class="o">=</span> <span class="n">t0</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">t_death</span><span class="p">[</span><span class="n">is_comp</span><span class="p">]</span> <span class="o">=</span> <span class="n">event_times</span><span class="p">(</span><span class="n">mu</span> <span class="o">*</span> <span class="n">hr</span><span class="p">,</span> <span class="n">t0</span><span class="p">[</span><span class="n">is_comp</span><span class="p">],</span> <span class="n">rng</span><span class="p">)</span>
+    <span class="n">t_comp</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">is_comp</span><span class="p">,</span> <span class="n">t0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">t_comp</span><span class="p">,</span> <span class="n">t_death</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">observe</span><span class="p">(</span><span class="n">t_comp</span><span class="p">,</span> <span class="n">t_death</span><span class="p">,</span> <span class="n">cens_rate</span><span class="p">,</span> <span class="n">rng</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Apply censoring; return what a researcher would see."""</span>
+    <span class="n">t_cens</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">cens_rate</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">t_death</span><span class="p">)),</span> <span class="n">edges</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">t_end</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">t_death</span><span class="p">,</span> <span class="n">t_cens</span><span class="p">)</span>
+    <span class="n">seen</span> <span class="o">=</span> <span class="n">t_comp</span> <span class="o">&lt;</span> <span class="n">t_end</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"t_comp"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">seen</span><span class="p">,</span> <span class="n">t_comp</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">),</span>
+        <span class="s2">"t_end"</span><span class="p">:</span> <span class="n">t_end</span><span class="p">,</span>
+        <span class="s2">"died"</span><span class="p">:</span> <span class="p">(</span><span class="n">t_death</span> <span class="o">&lt;=</span> <span class="n">t_cens</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">),</span>
+    <span class="p">})</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">17</span><span class="p">)</span>
+<span class="n">t_comp</span><span class="p">,</span> <span class="n">t_death</span> <span class="o">=</span> <span class="n">simulate</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">hr</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">observe</span><span class="p">(</span><span class="n">t_comp</span><span class="p">,</span> <span class="n">t_death</span><span class="p">,</span> <span class="n">cens_rate</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+<span class="n">df</span><span class="p">[</span><span class="s2">"ever"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"t_comp"</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+<span class="n">df</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>t_comp</th>
+      <th>t_end</th>
+      <th>died</th>
+      <th>ever</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>NaN</td>
+      <td>730.000000</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>7.344753</td>
+      <td>389.560444</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>74.493611</td>
+      <td>433.455228</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>NaN</td>
+      <td>108.022275</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>NaN</td>
+      <td>66.254777</td>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>Each row is a patient: the day of their complication (if one was observed), the day follow-up ended, and whether it ended with death.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">df</span><span class="p">[[</span><span class="s2">"ever"</span><span class="p">,</span> <span class="s2">"died"</span><span class="p">]]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>ever    668
+died    191
+dtype: int64
+</pre></div>
+</div>
+</div>
+</div>
+<p>To see where the immortal time comes from, here are the timelines of the first 20 patients.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">plot_timelines</span><span class="p">(</span><span class="n">df</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">itertuples</span><span class="p">()):</span>
+        <span class="n">end</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">t_comp</span> <span class="k">if</span> <span class="n">row</span><span class="o">.</span><span class="n">ever</span> <span class="k">else</span> <span class="n">row</span><span class="o">.</span><span class="n">t_end</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="n">end</span><span class="p">],</span> <span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">i</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="n">BLUE</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">row</span><span class="o">.</span><span class="n">ever</span><span class="p">:</span>
+            <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">([</span><span class="n">row</span><span class="o">.</span><span class="n">t_comp</span><span class="p">,</span> <span class="n">row</span><span class="o">.</span><span class="n">t_end</span><span class="p">],</span> <span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">i</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="n">ORANGE</span><span class="p">)</span>
+            <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">t_comp</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="s2">"|"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">ORANGE</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+        <span class="n">marker</span> <span class="o">=</span> <span class="s2">"x"</span> <span class="k">if</span> <span class="n">row</span><span class="o">.</span><span class="n">died</span> <span class="k">else</span> <span class="s2">"o"</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">t_end</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">marker</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span> <span class="n">mfc</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">yticks</span><span class="p">([])</span>
+
+
+<span class="n">plot_timelines</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">20</span><span class="p">))</span>
+<span class="n">decorate</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Days since implantation"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Patient"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/1650c382beba55c56a18201cc5293e3f668398a51864dba43d9b576944f519f7.png" src="_images/1650c382beba55c56a18201cc5293e3f668398a51864dba43d9b576944f519f7.png" />
+</div>
+</div>
+<p>Blue segments are time without a complication, orange segments are time after a complication, an x marks a death and a circle marks censoring.</p>
+<p>In an ever-vs-never analysis, every patient with an orange segment goes in the “ever” group, so the blue segment to the left of it counts as time in the “ever” group. During that time, those patients could not have died, because if they had, they would never have had the complication. Meanwhile, patients who died early, before they had a chance to have a complication, all go in the “never” group.</p>
+</section>
+<section id="ever-vs-never">
+<h2>Ever vs never<a class="headerlink" href="#ever-vs-never" title="Link to this heading">#</a></h2>
+<p>First, the analysis the OP wants to avoid. The question it seems to answer is: <strong>do patients who have a complication have higher mortality?</strong></p>
+<p>Here are Kaplan-Meier survival curves for the two groups.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">plot_km</span><span class="p">(</span><span class="n">durations</span><span class="p">,</span> <span class="n">events</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">):</span>
+    <span class="n">sf</span> <span class="o">=</span> <span class="n">sm</span><span class="o">.</span><span class="n">SurvfuncRight</span><span class="p">(</span><span class="n">durations</span><span class="p">,</span> <span class="n">events</span><span class="p">)</span>
+    <span class="n">times</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([[</span><span class="mi">0</span><span class="p">],</span> <span class="n">sf</span><span class="o">.</span><span class="n">surv_times</span><span class="p">])</span>
+    <span class="n">probs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([[</span><span class="mi">1</span><span class="p">],</span> <span class="n">sf</span><span class="o">.</span><span class="n">surv_prob</span><span class="p">])</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">probs</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="s2">"post"</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
+
+
+<span class="n">plot_km</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"ever == 0"</span><span class="p">)[</span><span class="s2">"t_end"</span><span class="p">],</span> <span class="n">df</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"ever == 0"</span><span class="p">)[</span><span class="s2">"died"</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="n">BLUE</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"never"</span><span class="p">)</span>
+<span class="n">plot_km</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"ever == 1"</span><span class="p">)[</span><span class="s2">"t_end"</span><span class="p">],</span> <span class="n">df</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"ever == 1"</span><span class="p">)[</span><span class="s2">"died"</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="n">ORANGE</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"ever"</span><span class="p">)</span>
+<span class="n">decorate</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Days since implantation"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Survival"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/5be87b00110dd6a952af1b8e3be2c99db68febbe5cfb4b935da4e0305698df31.png" src="_images/5be87b00110dd6a952af1b8e3be2c99db68febbe5cfb4b935da4e0305698df31.png" />
+</div>
+</div>
+<p>Patients who had a complication appear to survive <em>longer</em>. And a Cox model with “ever” as a covariate agrees.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">hazard_ratio</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">i</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Hazard ratio and 90% CI from a PHReg result."""</span>
+    <span class="n">est</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="n">se</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">bse</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">([</span><span class="n">est</span><span class="p">,</span> <span class="n">est</span> <span class="o">-</span> <span class="mf">1.645</span> <span class="o">*</span> <span class="n">se</span><span class="p">,</span> <span class="n">est</span> <span class="o">+</span> <span class="mf">1.645</span> <span class="o">*</span> <span class="n">se</span><span class="p">])</span>
+
+
+<span class="n">naive</span> <span class="o">=</span> <span class="n">PHReg</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"t_end"</span><span class="p">],</span> <span class="n">df</span><span class="p">[[</span><span class="s2">"ever"</span><span class="p">]],</span> <span class="n">status</span><span class="o">=</span><span class="n">df</span><span class="p">[</span><span class="s2">"died"</span><span class="p">])</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+<span class="n">hazard_ratio</span><span class="p">(</span><span class="n">naive</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>array([0.42, 0.33, 0.54])
+</pre></div>
+</div>
+</div>
+</div>
+<p>The estimated hazard ratio is about 0.42, with a 90% interval from about 0.33 to 0.54. If we took it at face value, we’d conclude that complications cut the hazard of death by more than half, when in fact they double it.</p>
+<p>To check that this is bias, not bad luck, let’s simulate a much larger cohort.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">rng_big</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">18</span><span class="p">)</span>
+<span class="n">big</span> <span class="o">=</span> <span class="n">observe</span><span class="p">(</span><span class="o">*</span><span class="n">simulate</span><span class="p">(</span><span class="mi">100_000</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">hr</span><span class="p">,</span> <span class="n">rng_big</span><span class="p">),</span> <span class="n">cens_rate</span><span class="p">,</span> <span class="n">rng_big</span><span class="p">)</span>
+<span class="n">big</span><span class="p">[</span><span class="s2">"ever"</span><span class="p">]</span> <span class="o">=</span> <span class="n">big</span><span class="p">[</span><span class="s2">"t_comp"</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+
+<span class="n">naive_big</span> <span class="o">=</span> <span class="n">PHReg</span><span class="p">(</span><span class="n">big</span><span class="p">[</span><span class="s2">"t_end"</span><span class="p">],</span> <span class="n">big</span><span class="p">[[</span><span class="s2">"ever"</span><span class="p">]],</span> <span class="n">status</span><span class="o">=</span><span class="n">big</span><span class="p">[</span><span class="s2">"died"</span><span class="p">])</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+<span class="n">hazard_ratio</span><span class="p">(</span><span class="n">naive_big</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>array([0.51, 0.5 , 0.52])
+</pre></div>
+</div>
+</div>
+</div>
+<p>With 100,000 patients, the interval is narrow, and it is nowhere near 2. More data doesn’t help; the analysis converges to the wrong answer.</p>
+<p>The problem is that the classification uses information from the future. On the day of implantation, nobody knows which group a patient belongs to.</p>
+</section>
+<section id="time-dependent-cox">
+<h2>Time-dependent Cox<a class="headerlink" href="#time-dependent-cox" title="Link to this heading">#</a></h2>
+<p>The fix is to classify patients by what has happened <em>so far</em>. That answers a different question: <strong>at any given time, how does the hazard of death differ between patients who have and haven’t had a complication?</strong></p>
+<p>To fit this model, we split the follow-up of each patient who had a complication into two rows: one for the time before the complication, when the covariate is 0, and one for the time after, when it is 1. The second row “enters” the risk set at the time of the complication.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">split_rows</span><span class="p">(</span><span class="n">df</span><span class="p">):</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">itertuples</span><span class="p">()):</span>
+        <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">ever</span><span class="p">:</span>
+            <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">i</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">t_comp</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+            <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">i</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">t_comp</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">t_end</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">died</span><span class="p">))</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">i</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">t_end</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">died</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"id"</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">,</span> <span class="s2">"stop"</span><span class="p">,</span> <span class="s2">"comp"</span><span class="p">,</span> <span class="s2">"died"</span><span class="p">])</span>
+
+
+<span class="n">cp</span> <span class="o">=</span> <span class="n">split_rows</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+<span class="n">cp</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>id</th>
+      <th>start</th>
+      <th>stop</th>
+      <th>comp</th>
+      <th>died</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>0</td>
+      <td>0.000000</td>
+      <td>730.000000</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1</td>
+      <td>0.000000</td>
+      <td>7.344753</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>1</td>
+      <td>7.344753</td>
+      <td>389.560444</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>2</td>
+      <td>0.000000</td>
+      <td>74.493611</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>2</td>
+      <td>74.493611</td>
+      <td>433.455228</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>With <code class="docutils literal notranslate"><span class="pre">PHReg</span></code>, the <code class="docutils literal notranslate"><span class="pre">entry</span></code> argument says when each row enters the risk set.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">tdc</span> <span class="o">=</span> <span class="n">PHReg</span><span class="p">(</span><span class="n">cp</span><span class="p">[</span><span class="s2">"stop"</span><span class="p">],</span> <span class="n">cp</span><span class="p">[[</span><span class="s2">"comp"</span><span class="p">]],</span> <span class="n">status</span><span class="o">=</span><span class="n">cp</span><span class="p">[</span><span class="s2">"died"</span><span class="p">],</span> <span class="n">entry</span><span class="o">=</span><span class="n">cp</span><span class="p">[</span><span class="s2">"start"</span><span class="p">])</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+<span class="n">hazard_ratio</span><span class="p">(</span><span class="n">tdc</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>array([1.64, 1.25, 2.16])
+</pre></div>
+</div>
+</div>
+</div>
+<p>Now the estimated hazard ratio is about 1.64, with a 90% interval from about 1.25 to 2.16. That includes the true value, 2. And with the large cohort:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">cp_big</span> <span class="o">=</span> <span class="n">split_rows</span><span class="p">(</span><span class="n">big</span><span class="p">)</span>
+<span class="n">tdc_big</span> <span class="o">=</span> <span class="n">PHReg</span><span class="p">(</span><span class="n">cp_big</span><span class="p">[</span><span class="s2">"stop"</span><span class="p">],</span> <span class="n">cp_big</span><span class="p">[[</span><span class="s2">"comp"</span><span class="p">]],</span> <span class="n">status</span><span class="o">=</span><span class="n">cp_big</span><span class="p">[</span><span class="s2">"died"</span><span class="p">],</span> <span class="n">entry</span><span class="o">=</span><span class="n">cp_big</span><span class="p">[</span><span class="s2">"start"</span><span class="p">])</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+<span class="n">hazard_ratio</span><span class="p">(</span><span class="n">tdc_big</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>array([1.97, 1.91, 2.02])
+</pre></div>
+</div>
+</div>
+</div>
+<p>The estimate converges to the true value.</p>
+<p>This is the right model for the OP’s question about association. It uses all of the follow-up, and each moment of each patient’s time is counted in the state the patient was actually in.</p>
+<p>In terms of the three-state model, the time-dependent Cox model describes the two transitions into death. It assumes their hazards are proportional, <span class="math notranslate nohighlight">\(\mu(t)\)</span> and <span class="math notranslate nohighlight">\(\mu(t) \cdot \text{HR}\)</span>, and estimates HR. It says nothing about the transition from state 0 to state 1 – how often complications happen.</p>
+<p>That’s a limitation if we want to make predictions. Suppose a patient is alive at 6 months and has not had a complication. What is the chance they survive another year? The answer depends on whether they will have a complication during that year, and when – and the Cox model doesn’t tell us that.</p>
+</section>
+<section id="landmark-analysis">
+<h2>Landmark analysis<a class="headerlink" href="#landmark-analysis" title="Link to this heading">#</a></h2>
+<p>Landmark analysis answers the prediction question directly: <strong>given what we know about a patient now, what can we say about their future survival?</strong></p>
+<p>We choose a landmark time, select the patients who are alive and still under observation at that time, classify them by whether they have had a complication <em>by then</em>, and follow them from the landmark onward. A complication after the landmark doesn’t change the group a patient is in, because at the landmark we didn’t know it would happen.</p>
+<p>Here are the Kaplan-Meier estimates of survival for one year after a landmark at 180 days. With the limit of 2 years of follow-up, the latest landmark with a full year of follow-up afterward is 365 days.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">km_at</span><span class="p">(</span><span class="n">durations</span><span class="p">,</span> <span class="n">events</span><span class="p">,</span> <span class="n">t</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Kaplan-Meier survival at time t, with its standard error."""</span>
+    <span class="n">sf</span> <span class="o">=</span> <span class="n">sm</span><span class="o">.</span><span class="n">SurvfuncRight</span><span class="p">(</span><span class="n">durations</span><span class="p">,</span> <span class="n">events</span><span class="p">)</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">sf</span><span class="o">.</span><span class="n">surv_times</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">side</span><span class="o">=</span><span class="s2">"right"</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="k">if</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span>
+    <span class="k">return</span> <span class="n">sf</span><span class="o">.</span><span class="n">surv_prob</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">sf</span><span class="o">.</span><span class="n">surv_prob_se</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">landmark_data</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">s</span><span class="p">):</span>
+    <span class="n">at</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s2">"t_end"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">s</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">at</span><span class="p">[</span><span class="s2">"comp"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">at</span><span class="p">[</span><span class="s2">"t_comp"</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">s</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+    <span class="n">at</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]</span> <span class="o">=</span> <span class="n">at</span><span class="p">[</span><span class="s2">"t_end"</span><span class="p">]</span> <span class="o">-</span> <span class="n">s</span>
+    <span class="k">return</span> <span class="n">at</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">landmark_km</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">horizon</span><span class="o">=</span><span class="mi">365</span><span class="p">):</span>
+    <span class="n">at</span> <span class="o">=</span> <span class="n">landmark_data</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">state</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">at</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"comp"</span><span class="p">):</span>
+        <span class="n">p</span><span class="p">,</span> <span class="n">se</span> <span class="o">=</span> <span class="n">km_at</span><span class="p">(</span><span class="n">group</span><span class="p">[</span><span class="s2">"time"</span><span class="p">],</span> <span class="n">group</span><span class="p">[</span><span class="s2">"died"</span><span class="p">],</span> <span class="n">horizon</span><span class="p">)</span>
+        <span class="n">rows</span><span class="p">[</span><span class="n">state</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"landmark"</span><span class="p">:</span> <span class="n">s</span><span class="p">,</span> <span class="s2">"patients"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">group</span><span class="p">),</span> <span class="s2">"survival"</span><span class="p">:</span> <span class="n">p</span><span class="p">,</span>
+                       <span class="s2">"low"</span><span class="p">:</span> <span class="n">p</span> <span class="o">-</span> <span class="mf">1.645</span> <span class="o">*</span> <span class="n">se</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">:</span> <span class="n">p</span> <span class="o">+</span> <span class="mf">1.645</span> <span class="o">*</span> <span class="n">se</span><span class="p">}</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"complication by landmark"</span><span class="p">)</span>
+
+
+<span class="n">landmark_km</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="mi">180</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>landmark</th>
+      <th>patients</th>
+      <th>survival</th>
+      <th>low</th>
+      <th>high</th>
+    </tr>
+    <tr>
+      <th>complication by landmark</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>180.0</td>
+      <td>438.0</td>
+      <td>0.927</td>
+      <td>0.905</td>
+      <td>0.948</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>180.0</td>
+      <td>413.0</td>
+      <td>0.910</td>
+      <td>0.886</td>
+      <td>0.934</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>Of the patients alive and under observation at 180 days, those who had already had a complication have an estimated 1-year survival of about 91%; those who hadn’t have about 93%.</p>
+<p>Because the data are simulated, we can compute the true values. For a patient in state 0 at the landmark, survival includes both paths: staying in state 0, or moving to state 1 and surviving there.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">true_survival</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">horizon</span><span class="o">=</span><span class="mi">365</span><span class="p">):</span>
+    <span class="n">P</span> <span class="o">=</span> <span class="n">transition_matrix</span><span class="p">(</span><span class="n">lam</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">hr</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">s</span> <span class="o">+</span> <span class="n">horizon</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="n">P</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">P</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="mi">1</span><span class="p">:</span> <span class="n">P</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]}</span>
+
+
+<span class="n">true_survival</span><span class="p">(</span><span class="mi">180</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>{0: 0.9365942554629961, 1: 0.9012993737775137}
+</pre></div>
+</div>
+</div>
+</div>
+<p>The landmark estimates are close to the truth. And notice that the true difference in 1-year survival is only about 3.5 percentage points, even though the hazard ratio is 2. By 6 months the hazard of death is low, and doubling a low hazard doesn’t change the probability of surviving a year by much.</p>
+<p>Since the purpose of a landmark analysis is prediction, that also suggests how to choose landmark times: use the times when predictions are needed, like scheduled visits when clinicians make decisions or counsel patients – not the times that give the cleanest result.</p>
+<p>The limitation of landmark analysis is that each landmark uses only the patients still under observation at that time, and only their state at that time. It doesn’t model the complications that will happen later; it averages over them.</p>
+<section id="why-not-report-landmark-hazard-ratios">
+<h3>Why not report landmark hazard ratios?<a class="headerlink" href="#why-not-report-landmark-hazard-ratios" title="Link to this heading">#</a></h3>
+<p>Many landmark analyses report a hazard ratio rather than survival probabilities: a Cox model fit from the landmark onward, with complication status at the landmark as the covariate. It’s tempting to read that hazard ratio as another estimate of the effect of a complication, or as a check on the time-dependent Cox model. It’s neither. Under the model we’re using, even with unlimited data it’s smaller than the time-dependent hazard ratio, and it changes over time, so a single number summarizes it poorly. From a landmark analysis, it’s better to report predicted survival, as above.</p>
+<p>To see why, here are the landmark hazard ratios at 90, 180, and 365 days.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">landmarks</span> <span class="o">=</span> <span class="p">[</span><span class="mi">90</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="mi">365</span><span class="p">]</span>
+
+<span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">landmarks</span><span class="p">:</span>
+    <span class="n">at</span> <span class="o">=</span> <span class="n">landmark_data</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span>
+    <span class="n">fit</span> <span class="o">=</span> <span class="n">PHReg</span><span class="p">(</span><span class="n">at</span><span class="p">[</span><span class="s2">"time"</span><span class="p">],</span> <span class="n">at</span><span class="p">[[</span><span class="s2">"comp"</span><span class="p">]],</span> <span class="n">status</span><span class="o">=</span><span class="n">at</span><span class="p">[</span><span class="s2">"died"</span><span class="p">])</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+    <span class="n">hr_est</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">hazard_ratio</span><span class="p">(</span><span class="n">fit</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="n">s</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"patients"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">at</span><span class="p">),</span> <span class="s2">"with complication"</span><span class="p">:</span> <span class="n">at</span><span class="p">[</span><span class="s2">"comp"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+               <span class="s2">"HR"</span><span class="p">:</span> <span class="n">hr_est</span><span class="p">,</span> <span class="s2">"low"</span><span class="p">:</span> <span class="n">low</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">:</span> <span class="n">high</span><span class="p">}</span>
+
+<span class="n">landmark_hrs</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"landmark"</span><span class="p">)</span>
+<span class="n">landmark_hrs</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>patients</th>
+      <th>with complication</th>
+      <th>HR</th>
+      <th>low</th>
+      <th>high</th>
+    </tr>
+    <tr>
+      <th>landmark</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>90</th>
+      <td>908.0</td>
+      <td>294.0</td>
+      <td>1.42</td>
+      <td>1.05</td>
+      <td>1.93</td>
+    </tr>
+    <tr>
+      <th>180</th>
+      <td>851.0</td>
+      <td>413.0</td>
+      <td>1.54</td>
+      <td>1.08</td>
+      <td>2.19</td>
+    </tr>
+    <tr>
+      <th>365</th>
+      <td>765.0</td>
+      <td>492.0</td>
+      <td>2.23</td>
+      <td>1.31</td>
+      <td>3.80</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The estimates vary and the intervals are wide; the one at 365 days is above 2. Here are the estimates from the large cohort.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">big_hrs</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">landmarks</span><span class="p">:</span>
+    <span class="n">at</span> <span class="o">=</span> <span class="n">landmark_data</span><span class="p">(</span><span class="n">big</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span>
+    <span class="n">fit</span> <span class="o">=</span> <span class="n">PHReg</span><span class="p">(</span><span class="n">at</span><span class="p">[</span><span class="s2">"time"</span><span class="p">],</span> <span class="n">at</span><span class="p">[[</span><span class="s2">"comp"</span><span class="p">]],</span> <span class="n">status</span><span class="o">=</span><span class="n">at</span><span class="p">[</span><span class="s2">"died"</span><span class="p">])</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+    <span class="n">big_hrs</span><span class="p">[</span><span class="n">s</span><span class="p">]</span> <span class="o">=</span> <span class="n">hazard_ratio</span><span class="p">(</span><span class="n">fit</span><span class="p">)</span>
+
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">big_hrs</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"HR"</span><span class="p">,</span> <span class="s2">"low"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">])</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>HR</th>
+      <th>low</th>
+      <th>high</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>90</th>
+      <td>1.41</td>
+      <td>1.37</td>
+      <td>1.46</td>
+    </tr>
+    <tr>
+      <th>180</th>
+      <td>1.51</td>
+      <td>1.46</td>
+      <td>1.56</td>
+    </tr>
+    <tr>
+      <th>365</th>
+      <td>1.75</td>
+      <td>1.67</td>
+      <td>1.83</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>With a large cohort, the estimates don’t converge to 2. They are between 1 and 2, and larger for later landmarks, because they estimate something different. The “no complication” group at the landmark includes patients who have a complication later, and after that their hazard is doubled. So under this model, the hazard in that group is a mixture:</p>
+<div class="math notranslate nohighlight">
+\[h_\text{no}(t) = (1 - p_t)\, \mu(t) + p_t\, \text{HR}\, \mu(t)\]</div>
+<p>where <span class="math notranslate nohighlight">\(p_t\)</span> is the fraction of the group’s survivors who have had a complication by time <span class="math notranslate nohighlight">\(t\)</span>. The ratio of the hazards in the two groups is</p>
+<div class="math notranslate nohighlight">
+\[\text{HR}_\text{LM}(t) = \frac{\text{HR}}{1 + p_t (\text{HR} - 1)}\]</div>
+<p>which is between 1 and HR. In this example, <span class="math notranslate nohighlight">\(p_t\)</span> grows over time, so the ratio is not constant, so the proportional hazards assumption of the landmark Cox model doesn’t hold. Here’s what it looks like for each landmark.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">landmark_hr_curve</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">ts</span><span class="p">):</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">ts</span><span class="p">:</span>
+        <span class="n">P</span> <span class="o">=</span> <span class="n">transition_matrix</span><span class="p">(</span><span class="n">lam</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">hr</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+        <span class="n">p_t</span> <span class="o">=</span> <span class="n">P</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="p">(</span><span class="n">P</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">P</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">hr</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">p_t</span> <span class="o">*</span> <span class="p">(</span><span class="n">hr</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+
+
+<span class="k">for</span> <span class="n">s</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">landmarks</span><span class="p">,</span> <span class="p">[</span><span class="n">GRAY</span><span class="p">,</span> <span class="n">BLUE</span><span class="p">,</span> <span class="n">ORANGE</span><span class="p">]):</span>
+    <span class="n">ts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="mi">730</span><span class="p">,</span> <span class="mi">101</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ts</span><span class="p">,</span> <span class="n">landmark_hr_curve</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">ts</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"landmark </span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="n">hr</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">":"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"HR"</span><span class="p">)</span>
+<span class="n">decorate</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Days since implantation"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Hazard ratio between landmark groups"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">2.1</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/256c4b5da864c3d9ede7f527c81b1db4084595d0b05cfeedf20efab60ecc614d.png" src="_images/256c4b5da864c3d9ede7f527c81b1db4084595d0b05cfeedf20efab60ecc614d.png" />
+</div>
+</div>
+<p>At the landmark, the two groups are cleanly separated, so the ratio is 2. As time goes on, more of the “no complication” group has a complication, and the ratio falls toward 1. For later landmarks it falls more slowly, because the hazard of complications is lower.</p>
+<p>So the landmark hazard ratio is not a biased estimate of the time-dependent hazard ratio; it describes a different contrast, between patients grouped by their state <em>at the landmark</em>. But because that contrast changes over time, the single hazard ratio from a Cox model is an average that’s hard to interpret. The survival probabilities answer the landmark question directly.</p>
+</section>
+</section>
+<section id="multistate-model">
+<h2>Multistate model<a class="headerlink" href="#multistate-model" title="Link to this heading">#</a></h2>
+<p>So we have one model that answers the association question but can’t make predictions, and another that makes predictions one landmark at a time. Can one model do both?</p>
+<p>To predict survival for a patient who has not had a complication, we have to consider two possibilities: they might have a complication later, or they might not. The time-dependent Cox model tells us what happens in each case, but not how likely each case is. For that, we need a model of complications as well as deaths.</p>
+<p>That’s the three-state model we used to generate the data. To estimate it, we need, for each interval, the time patients spent in each state (the exposure) and the number of each kind of transition.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">aggregate</span><span class="p">(</span><span class="n">df</span><span class="p">):</span>
+    <span class="n">t0_end</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"ever"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="n">df</span><span class="p">[</span><span class="s2">"t_comp"</span><span class="p">],</span> <span class="n">df</span><span class="p">[</span><span class="s2">"t_end"</span><span class="p">])</span>
+    <span class="n">tc</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"t_comp"</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">)</span><span class="o">.</span><span class="n">values</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">widths</span><span class="p">)):</span>
+        <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">edges</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">edges</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+        <span class="n">in_j</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="p">(</span><span class="n">t</span> <span class="o">&gt;=</span> <span class="n">lo</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">t</span> <span class="o">&lt;</span> <span class="n">hi</span><span class="p">)</span>
+        <span class="n">dead</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"died"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+            <span class="s2">"interval"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">lo</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">hi</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="s2">"E0"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">t0_end</span><span class="p">,</span> <span class="n">hi</span><span class="p">)</span> <span class="o">-</span> <span class="n">lo</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="mi">365</span><span class="p">,</span>
+            <span class="s2">"E1"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"t_end"</span><span class="p">],</span> <span class="n">hi</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">tc</span><span class="p">,</span> <span class="n">lo</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="mi">365</span><span class="p">,</span>
+            <span class="s2">"D01"</span><span class="p">:</span> <span class="n">in_j</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"t_comp"</span><span class="p">])</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+            <span class="s2">"D02"</span><span class="p">:</span> <span class="p">(</span><span class="n">dead</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"ever"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">in_j</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"t_end"</span><span class="p">]))</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+            <span class="s2">"D12"</span><span class="p">:</span> <span class="p">(</span><span class="n">dead</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"ever"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">in_j</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"t_end"</span><span class="p">]))</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+        <span class="p">})</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"interval"</span><span class="p">)</span>
+
+
+<span class="n">counts</span> <span class="o">=</span> <span class="n">aggregate</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+<span class="n">counts</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>E0</th>
+      <th>E1</th>
+      <th>D01</th>
+      <th>D02</th>
+      <th>D12</th>
+    </tr>
+    <tr>
+      <th>interval</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0-30</th>
+      <td>75.3</td>
+      <td>5.3</td>
+      <td>116</td>
+      <td>26</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>30-90</th>
+      <td>118.3</td>
+      <td>35.8</td>
+      <td>197</td>
+      <td>27</td>
+      <td>18</td>
+    </tr>
+    <tr>
+      <th>90-180</th>
+      <td>127.7</td>
+      <td>88.8</td>
+      <td>145</td>
+      <td>14</td>
+      <td>16</td>
+    </tr>
+    <tr>
+      <th>180-365</th>
+      <td>175.9</td>
+      <td>232.7</td>
+      <td>128</td>
+      <td>13</td>
+      <td>18</td>
+    </tr>
+    <tr>
+      <th>365-730</th>
+      <td>208.8</td>
+      <td>474.7</td>
+      <td>82</td>
+      <td>10</td>
+      <td>49</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">E0</span></code> and <code class="docutils literal notranslate"><span class="pre">E1</span></code> are patient-years in states 0 and 1. <code class="docutils literal notranslate"><span class="pre">D01</span></code> is the number of complications, <code class="docutils literal notranslate"><span class="pre">D02</span></code> deaths without a complication, and <code class="docutils literal notranslate"><span class="pre">D12</span></code> deaths after a complication.</p>
+<p>These 25 numbers are all the model needs. When hazards are constant within an interval, the likelihood of each hazard has the same form as a Poisson likelihood, with a mean equal to the hazard times the exposure. The counts aren’t really Poisson – each patient can have each transition at most once, and the exposures depend on when events happen – but as functions of the hazards, the likelihoods are the same, so we can estimate the hazards as if they were. In interval <span class="math notranslate nohighlight">\(j\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[D_{01,j} \sim \text{Poisson}(E_{0,j}\, \lambda_j)\]</div>
+<div class="math notranslate nohighlight">
+\[D_{02,j} \sim \text{Poisson}(E_{0,j}\, \mu_j)\]</div>
+<div class="math notranslate nohighlight">
+\[D_{12,j} \sim \text{Poisson}(E_{1,j}\, \mu_j\, e^\beta)\]</div>
+<p>where <span class="math notranslate nohighlight">\(\beta\)</span> is the log hazard ratio. With the death hazards modeled this way, this is the same model as the time-dependent Cox model, except that the baseline hazard is piecewise constant rather than unspecified. The difference is the first line, the model of complications.</p>
+<p>For the priors, I’ll use lognormal distributions for the rates (per patient-year), with median 0.3 and a wide spread: the middle 95% runs from about 0.015 to 6 events per patient-year. For <span class="math notranslate nohighlight">\(\beta\)</span>, a normal distribution centered at 0 with standard deviation 1, which puts the middle 95% of the hazard ratio between about 0.14 and 7.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">pm</span><span class="o">.</span><span class="n">Model</span><span class="p">()</span> <span class="k">as</span> <span class="n">model</span><span class="p">:</span>
+    <span class="n">log_lam</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Normal</span><span class="p">(</span><span class="s2">"log_lam"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mf">0.3</span><span class="p">),</span> <span class="mf">1.5</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">widths</span><span class="p">))</span>
+    <span class="n">log_mu</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Normal</span><span class="p">(</span><span class="s2">"log_mu"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mf">0.3</span><span class="p">),</span> <span class="mf">1.5</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">widths</span><span class="p">))</span>
+    <span class="n">beta</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">Normal</span><span class="p">(</span><span class="s2">"beta"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+
+    <span class="n">pm</span><span class="o">.</span><span class="n">Poisson</span><span class="p">(</span><span class="s2">"D01"</span><span class="p">,</span> <span class="n">counts</span><span class="p">[</span><span class="s2">"E0"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span> <span class="o">*</span> <span class="n">pm</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">log_lam</span><span class="p">),</span> <span class="n">observed</span><span class="o">=</span><span class="n">counts</span><span class="p">[</span><span class="s2">"D01"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+    <span class="n">pm</span><span class="o">.</span><span class="n">Poisson</span><span class="p">(</span><span class="s2">"D02"</span><span class="p">,</span> <span class="n">counts</span><span class="p">[</span><span class="s2">"E0"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span> <span class="o">*</span> <span class="n">pm</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">log_mu</span><span class="p">),</span> <span class="n">observed</span><span class="o">=</span><span class="n">counts</span><span class="p">[</span><span class="s2">"D02"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+    <span class="n">pm</span><span class="o">.</span><span class="n">Poisson</span><span class="p">(</span><span class="s2">"D12"</span><span class="p">,</span> <span class="n">counts</span><span class="p">[</span><span class="s2">"E1"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span> <span class="o">*</span> <span class="n">pm</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">log_mu</span> <span class="o">+</span> <span class="n">beta</span><span class="p">),</span> <span class="n">observed</span><span class="o">=</span><span class="n">counts</span><span class="p">[</span><span class="s2">"D12"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+
+    <span class="n">idata</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">random_seed</span><span class="o">=</span><span class="mi">17</span><span class="p">,</span> <span class="n">progressbar</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>NUTS[nutpie]: [log_lam, log_mu, beta]
+</pre></div>
+</div>
+</div>
+</div>
+<p>Here’s the posterior distribution of the hazard ratio.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">draws</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Posterior draws of a variable, with chains combined."""</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">idata</span><span class="o">.</span><span class="n">posterior</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
+    <span class="k">return</span> <span class="n">values</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">*</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">2</span><span class="p">:])</span>
+
+
+<span class="n">hr_post</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">draws</span><span class="p">(</span><span class="s2">"beta"</span><span class="p">))</span>
+<span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">hr_post</span><span class="p">),</span> <span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">hr_post</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">])],</span> <span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>array([1.55, 1.19, 2.02])
+</pre></div>
+</div>
+</div>
+</div>
+<p>It’s a little lower than the Cox estimate, but the difference is small compared to the width of the intervals.</p>
+<p>The two estimates agree because they make the same comparison: both count each patient’s time in the state they were actually in, which is what removes the immortal time bias. So the Bayesian model is no better at estimating the hazard ratio. What it adds is the model of complications, which we’ll use for predictions.</p>
+<p>Here are the hazard ratios from all of the analyses so far.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">plot_interval</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">est</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">([</span><span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">],</span> <span class="p">[</span><span class="n">y</span><span class="p">,</span> <span class="n">y</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">est</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="s2">"o"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+
+
+<span class="n">estimates</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"ever vs never"</span><span class="p">:</span> <span class="n">hazard_ratio</span><span class="p">(</span><span class="n">naive</span><span class="p">),</span>
+    <span class="s2">"time-dependent Cox"</span><span class="p">:</span> <span class="n">hazard_ratio</span><span class="p">(</span><span class="n">tdc</span><span class="p">),</span>
+    <span class="s2">"multistate (Bayesian)"</span><span class="p">:</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">hr_post</span><span class="p">),</span> <span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">hr_post</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">])],</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">landmarks</span><span class="p">:</span>
+    <span class="n">estimates</span><span class="p">[</span><span class="sa">f</span><span class="s2">"landmark </span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">landmark_hrs</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">s</span><span class="p">,</span> <span class="p">[</span><span class="s2">"HR"</span><span class="p">,</span> <span class="s2">"low"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">]]</span><span class="o">.</span><span class="n">values</span>
+
+<span class="n">labels</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">estimates</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">labels</span><span class="p">):</span>
+    <span class="n">color</span> <span class="o">=</span> <span class="n">ORANGE</span> <span class="k">if</span> <span class="n">label</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"landmark"</span><span class="p">)</span> <span class="k">else</span> <span class="n">BLUE</span>
+    <span class="n">plot_interval</span><span class="p">(</span><span class="o">-</span><span class="n">i</span><span class="p">,</span> <span class="o">*</span><span class="n">estimates</span><span class="p">[</span><span class="n">label</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">hr</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">":"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">GRAY</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="o">-</span><span class="mf">2.5</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">GRAY</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">yticks</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">labels</span><span class="p">)),</span> <span class="n">labels</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xscale</span><span class="p">(</span><span class="s2">"log"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">minorticks_off</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xticks</span><span class="p">([</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="s2">"0.25"</span><span class="p">,</span> <span class="s2">"0.5"</span><span class="p">,</span> <span class="s2">"1"</span><span class="p">,</span> <span class="s2">"2"</span><span class="p">,</span> <span class="s2">"4"</span><span class="p">])</span>
+<span class="n">decorate</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Hazard ratio (90</span><span class="si">% i</span><span class="s2">nterval)"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/aca829f1af01d84b8ab07d0a1fe2ec45ff99861198d82d2fc2f520b6951cedc0.png" src="_images/aca829f1af01d84b8ab07d0a1fe2ec45ff99861198d82d2fc2f520b6951cedc0.png" />
+</div>
+</div>
+<p>The first three estimate the same quantity, the hazard ratio in the data-generating process, marked with the dotted line. The ever-vs-never analysis gets it badly wrong; the other two get it right, within the uncertainty of a cohort this size.</p>
+<p>The landmark estimates, below the line, estimate something else – the contrast between groups defined at the landmark – so they shouldn’t be judged by how close they are to 2.</p>
+</section>
+<section id="dynamic-predictions">
+<h2>Dynamic predictions<a class="headerlink" href="#dynamic-predictions" title="Link to this heading">#</a></h2>
+<p>Now we can use the multistate model to predict survival for a patient in either state at any time, accounting for complications that haven’t happened yet. For each posterior draw, I’ll compute the probability of surviving one year from a landmark, using the same transition-matrix calculation we used for the true values.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">posterior_survival</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">horizon</span><span class="o">=</span><span class="mi">365</span><span class="p">):</span>
+    <span class="n">lam_draws</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">draws</span><span class="p">(</span><span class="s2">"log_lam"</span><span class="p">))</span> <span class="o">/</span> <span class="mi">365</span>
+    <span class="n">mu_draws</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">draws</span><span class="p">(</span><span class="s2">"log_mu"</span><span class="p">))</span> <span class="o">/</span> <span class="mi">365</span>
+    <span class="n">hr_draws</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">draws</span><span class="p">(</span><span class="s2">"beta"</span><span class="p">))</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="p">[],</span> <span class="mi">1</span><span class="p">:</span> <span class="p">[]}</span>
+    <span class="k">for</span> <span class="n">lam_d</span><span class="p">,</span> <span class="n">mu_d</span><span class="p">,</span> <span class="n">hr_d</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">lam_draws</span><span class="p">,</span> <span class="n">mu_draws</span><span class="p">,</span> <span class="n">hr_draws</span><span class="p">):</span>
+        <span class="n">P</span> <span class="o">=</span> <span class="n">transition_matrix</span><span class="p">(</span><span class="n">lam_d</span><span class="p">,</span> <span class="n">mu_d</span><span class="p">,</span> <span class="n">hr_d</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">s</span> <span class="o">+</span> <span class="n">horizon</span><span class="p">)</span>
+        <span class="n">out</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">P</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">P</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+        <span class="n">out</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">P</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">out</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">landmarks</span><span class="p">:</span>
+    <span class="n">truth</span> <span class="o">=</span> <span class="n">true_survival</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+    <span class="n">km_table</span> <span class="o">=</span> <span class="n">landmark_km</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span>
+    <span class="n">post_surv</span> <span class="o">=</span> <span class="n">posterior_survival</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">state</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]:</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+            <span class="s2">"landmark"</span><span class="p">:</span> <span class="n">s</span><span class="p">,</span> <span class="s2">"complication"</span><span class="p">:</span> <span class="n">state</span><span class="p">,</span> <span class="s2">"truth"</span><span class="p">:</span> <span class="n">truth</span><span class="p">[</span><span class="n">state</span><span class="p">],</span>
+            <span class="s2">"KM"</span><span class="p">:</span> <span class="n">km_table</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">state</span><span class="p">,</span> <span class="s2">"survival"</span><span class="p">],</span>
+            <span class="s2">"KM low"</span><span class="p">:</span> <span class="n">km_table</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">state</span><span class="p">,</span> <span class="s2">"low"</span><span class="p">],</span> <span class="s2">"KM high"</span><span class="p">:</span> <span class="n">km_table</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">state</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">],</span>
+            <span class="s2">"posterior"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">post_surv</span><span class="p">[</span><span class="n">state</span><span class="p">]),</span>
+            <span class="s2">"post low"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">post_surv</span><span class="p">[</span><span class="n">state</span><span class="p">],</span> <span class="mf">0.05</span><span class="p">),</span>
+            <span class="s2">"post high"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">post_surv</span><span class="p">[</span><span class="n">state</span><span class="p">],</span> <span class="mf">0.95</span><span class="p">),</span>
+        <span class="p">})</span>
+
+<span class="n">predictions</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">([</span><span class="s2">"landmark"</span><span class="p">,</span> <span class="s2">"complication"</span><span class="p">])</span>
+<span class="n">predictions</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th></th>
+      <th>truth</th>
+      <th>KM</th>
+      <th>KM low</th>
+      <th>KM high</th>
+      <th>posterior</th>
+      <th>post low</th>
+      <th>post high</th>
+    </tr>
+    <tr>
+      <th>landmark</th>
+      <th>complication</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th rowspan="2" valign="top">90</th>
+      <th>0</th>
+      <td>0.923</td>
+      <td>0.919</td>
+      <td>0.900</td>
+      <td>0.938</td>
+      <td>0.918</td>
+      <td>0.903</td>
+      <td>0.931</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>0.884</td>
+      <td>0.878</td>
+      <td>0.846</td>
+      <td>0.910</td>
+      <td>0.892</td>
+      <td>0.871</td>
+      <td>0.911</td>
+    </tr>
+    <tr>
+      <th rowspan="2" valign="top">180</th>
+      <th>0</th>
+      <td>0.937</td>
+      <td>0.927</td>
+      <td>0.905</td>
+      <td>0.948</td>
+      <td>0.932</td>
+      <td>0.919</td>
+      <td>0.944</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>0.901</td>
+      <td>0.910</td>
+      <td>0.886</td>
+      <td>0.934</td>
+      <td>0.910</td>
+      <td>0.893</td>
+      <td>0.925</td>
+    </tr>
+    <tr>
+      <th rowspan="2" valign="top">365</th>
+      <th>0</th>
+      <td>0.939</td>
+      <td>0.953</td>
+      <td>0.932</td>
+      <td>0.975</td>
+      <td>0.934</td>
+      <td>0.916</td>
+      <td>0.948</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>0.896</td>
+      <td>0.899</td>
+      <td>0.876</td>
+      <td>0.922</td>
+      <td>0.907</td>
+      <td>0.887</td>
+      <td>0.925</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mf">4.5</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">((</span><span class="n">s</span><span class="p">,</span> <span class="n">state</span><span class="p">),</span> <span class="n">row</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">predictions</span><span class="o">.</span><span class="n">iterrows</span><span class="p">()):</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="o">-</span><span class="n">i</span>
+    <span class="n">plot_interval</span><span class="p">(</span><span class="n">y</span> <span class="o">+</span> <span class="mf">0.15</span><span class="p">,</span> <span class="n">row</span><span class="p">[</span><span class="s2">"KM"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"KM low"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"KM high"</span><span class="p">],</span> <span class="n">GRAY</span><span class="p">,</span>
+                  <span class="n">label</span><span class="o">=</span><span class="s2">"landmark KM"</span> <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="n">plot_interval</span><span class="p">(</span><span class="n">y</span> <span class="o">-</span> <span class="mf">0.15</span><span class="p">,</span> <span class="n">row</span><span class="p">[</span><span class="s2">"posterior"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"post low"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"post high"</span><span class="p">],</span> <span class="n">BLUE</span><span class="p">,</span>
+                  <span class="n">label</span><span class="o">=</span><span class="s2">"multistate posterior"</span> <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"truth"</span><span class="p">],</span> <span class="n">y</span><span class="p">,</span> <span class="s2">"|"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">14</span><span class="p">,</span> <span class="n">mew</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+             <span class="n">label</span><span class="o">=</span><span class="s2">"truth"</span> <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+
+<span class="n">ylabels</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"day </span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="s1">'complication'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">state</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'no complication'</span><span class="si">}</span><span class="s2">"</span>
+           <span class="k">for</span> <span class="n">s</span><span class="p">,</span> <span class="n">state</span> <span class="ow">in</span> <span class="n">predictions</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">yticks</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">predictions</span><span class="p">)),</span> <span class="n">ylabels</span><span class="p">)</span>
+<span class="n">decorate</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Probability of surviving one more year (90</span><span class="si">% i</span><span class="s2">nterval)"</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"upper center"</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.18</span><span class="p">),</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/fc65141ad876d712a572508c6eaef7609598043070123ae18e92a4b957045289.png" src="_images/fc65141ad876d712a572508c6eaef7609598043070123ae18e92a4b957045289.png" />
+</div>
+</div>
+<p>The landmark Kaplan-Meier estimates and the multistate posterior are both reasonably close to the true probabilities – in this cohort, which is one sample, not a test of how the methods perform in general.</p>
+<p>The posterior intervals are narrower than the Kaplan-Meier intervals, partly because the multistate model uses all of the data for every prediction: the hazard of death after day 180 is estimated from every patient at risk after day 180, regardless of their state at the landmark, and the hazard of complications is estimated from the whole cohort. The landmark analysis uses only the patients in each group at each landmark. But the narrower intervals also depend on the model’s assumptions – proportional hazards, hazards that are constant within intervals, and the priors. Here the structural assumptions are true, because the data came from the model; with real data they might not be, and the intervals would not reflect that.</p>
+<section id="pros-and-cons-of-the-multistate-model">
+<h3>Pros and cons of the multistate model<a class="headerlink" href="#pros-and-cons-of-the-multistate-model" title="Link to this heading">#</a></h3>
+<p>The main advantage of the multistate model is that it is a complete model of the process that generates the data, so one model answers all of the questions we’ve asked:</p>
+<ul class="simple">
+<li><p>The hazard ratio, which answers the question about association.</p></li>
+<li><p>Predictions for a patient in either state, starting at any time and over any horizon within the 2 years the model covers, without choosing landmarks in advance. The same model can answer other questions, like the probability of a complication in the next year, or the expected time alive without one.</p></li>
+<li><p>Uncertainty for any of these quantities comes directly from the posterior: we compute the quantity for each posterior draw. No delta method or bootstrap is needed, even when the quantity is a complicated function of the parameters, like the survival probabilities computed with matrix exponentials.</p></li>
+<li><p>The priors stabilize estimates where data are sparse. With a smaller cohort, a rarer complication, or finer intervals, some intervals have few or no events, and the priors keep the estimated hazards in a plausible range. A prior that links neighboring intervals could do more, letting the hazards change smoothly over time.</p></li>
+<li><p>Extensions – more kinds of complication, transplant as another state, a hazard that depends on time since the complication, covariates – are changes to the generative model, and the predictions follow from the same calculation.</p></li>
+</ul>
+<p>Some of these come from the multistate structure rather than from being Bayesian: a frequentist multistate model can also make dynamic predictions. The Bayesian version adds the direct propagation of uncertainty and the priors.</p>
+<p>The costs:</p>
+<ul class="simple">
+<li><p>More assumptions. The multistate model assumes the hazards are constant within intervals, that the effect of a complication is proportional and doesn’t depend on how long ago it happened, and that the future depends only on the current state. The Cox model leaves the baseline hazard unspecified, and the landmark Kaplan-Meier estimates make no assumptions about the hazards at all. As we saw, the narrower intervals depend on these assumptions.</p></li>
+<li><p>More choices. The intervals and the priors have to be chosen, and they should be chosen before looking at the results, with a check that the conclusions aren’t sensitive to them.</p></li>
+<li><p>Covariates make the data bigger. To adjust for patient characteristics, as the OP intends, we can’t reduce the data to 25 numbers; the model needs a row for each patient and interval, and a parameter for each covariate. That’s still feasible, but the model is slower to fit.</p></li>
+</ul>
+<p>When the assumptions are doubtful, landmark analysis is a useful check, because it makes so few of them.</p>
+</section>
+</section>
+<section id="discussion">
+<h2>Discussion<a class="headerlink" href="#discussion" title="Link to this heading">#</a></h2>
+<p>To answer the OP’s questions:</p>
+<p><strong>Which approach?</strong> For the association between complications and mortality, use a Cox model with a time-dependent covariate (or the equivalent multistate model). It uses all of the follow-up and counts each patient’s time in the state they were actually in, so there is no immortal time. In this simulation, ever vs never made a complication that doubles the hazard of death look like it cuts it in half.</p>
+<p><strong>Is landmark analysis useful?</strong> Yes, as a complement, for prediction: given a patient’s state at a particular time, what are their chances over the next year? But the landmark hazard ratio estimates a different quantity from the time-dependent hazard ratio. Report landmark results as conditional on surviving to the landmark, and don’t treat them as a check on the size of the time-dependent estimate.</p>
+<p><strong>Which landmark times?</strong> The times when predictions are needed: scheduled visits or decision points, like 3 or 6 months after implantation. Not the times that give the most favorable results, and not too late for the remaining follow-up to support the prediction horizon.</p>
+<p>A few other things the OP should consider:</p>
+<ul class="simple">
+<li><p><strong>Transplant and device removal.</strong> How to handle them depends on the outcome. For death while on device support, transplant is a competing event; for all-cause mortality after implantation, it’s an intermediate state, since patients can die after a transplant. Censoring at transplant is fine for estimating a cause-specific hazard, as here, but Kaplan-Meier curves computed that way are not the probability of death in the presence of transplant. A multistate model handles these cases by adding states.</p></li>
+<li><p><strong>Several kinds of complication.</strong> Each can be its own time-dependent covariate or its own state, and recurrent complications can be coded as the number so far.</p></li>
+<li><p><strong>Time since complication.</strong> The hazard of death might be highest right after a complication and then fade. A constant hazard ratio averages over that; a model where the hazard depends on time since the complication can describe it.</p></li>
+<li><p><strong>Baseline severity.</strong> Patients who are sicker at implantation may have more complications and also higher mortality. That can create an association between complications and death, or distort one that exists, and in survival data the direction isn’t always obvious because the sickest patients die first. Adjusting for baseline severity matters even when the goal is description rather than causal inference.</p></li>
+</ul>
+<p>More generally, a regression model can answer a question about the relationship between variables without being enough to predict how the system that generates them will evolve. For that, we need a model of the whole process.</p>
+<p><em>A note on AI use: This notebook was developed primarily by Claude Code, with guidance and revisions by Allen Downey. ChatGPT reviewed the plan and the notebook.</em></p>
+<p><a class="reference external" href="https://allendowney.github.io/DataQnA/index.html"><em>Data Q&amp;A: Answering the real questions with Python</em></a></p>
+<p>Copyright 2026 <a class="reference external" href="https://allendowney.com">Allen B. Downey</a></p>
+<p>License: <a class="reference external" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International</a></p>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./."
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="unlabeled_litters.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Time to a Milestone When You Can’t Tell the Subjects Apart</p>
+      </div>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-simulation">The simulation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ever-vs-never">Ever vs never</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#time-dependent-cox">Time-dependent Cox</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#landmark-analysis">Landmark analysis</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#why-not-report-landmark-hazard-ratios">Why not report landmark hazard ratios?</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#multistate-model">Multistate model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dynamic-predictions">Dynamic predictions</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pros-and-cons-of-the-multistate-model">Pros and cons of the multistate model</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#discussion">Discussion</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Allen B. Downey
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2023.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+<div class="extra_footer">
+  <script>new Image().src="https://greenteapress.com/gh.gif?u="+encodeURIComponent(location.href)+"&r="+encodeURIComponent(document.referrer)</script>
+
+</div>
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

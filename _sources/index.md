@@ -15,7 +15,7 @@ The articles are grouped into five parts:
 - **Summarizing data**: which standard deviation to use, percentile ranks, Likert scales, and combining risks.
 - **Estimation and uncertainty**: what a confidence interval means, bootstrapping proportions, means and percentiles, and Bayesian estimation with small samples.
 - **Testing, sample size, and experiments**: comparing percentiles and slopes, choosing a sample size, and analyzing a small experiment.
-- **Regression and models**: correlation and trend lines, R-squared versus p-values, heteroskedasticity, standardizing variables, and data where the subjects can't be told apart.
+- **Regression and models**: correlation and trend lines, R-squared versus p-values, heteroskedasticity, standardizing variables, data where the subjects can't be told apart, and immortal time bias in survival analysis.
 
 Each article stands on its own, so you can start anywhere. At the top of each one there's a link you can use to run the notebook on Colab.
 
