@@ -119,3 +119,7 @@ poisson_umm: >-
 immortal_time: >-
   Do complications after an LVAD raise mortality? Immortal time bias, time-dependent
   Cox models, landmark analysis, and a Bayesian multistate model, on simulated data.
+
+poisson_drift: >-
+  Estimating a Poisson rate that holds steady, then drifts: why a gamma prior turns back
+  into exponential smoothing, and a Bayesian filter whose smoothing weight adapts.

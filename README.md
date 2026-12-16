@@ -39,6 +39,7 @@ Read the articles at **[allendowney.github.io/DataQnA](https://allendowney.githu
 | [Bootstrapping percentiles](https://allendowney.github.io/DataQnA/low_percentile.html) | [Run on Colab](https://colab.research.google.com/github/AllenDowney/DataQnA/blob/main/nb/low_percentile.ipynb) |
 | [Estimation with Small Samples](https://allendowney.github.io/DataQnA/gauss_bayes.html) | [Run on Colab](https://colab.research.google.com/github/AllenDowney/DataQnA/blob/main/nb/gauss_bayes.ipynb) |
 | [Resampling and Logistic Regression](https://allendowney.github.io/DataQnA/resample_logit.html) | [Run on Colab](https://colab.research.google.com/github/AllenDowney/DataQnA/blob/main/nb/resample_logit.ipynb) |
+| [Smoothing That Adapts](https://allendowney.github.io/DataQnA/poisson_drift.html) | [Run on Colab](https://colab.research.google.com/github/AllenDowney/DataQnA/blob/main/nb/poisson_drift.ipynb) |
 
 ### Testing, sample size, and experiments
 

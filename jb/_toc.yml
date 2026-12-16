@@ -24,6 +24,7 @@ parts:
   - file: low_percentile.ipynb
   - file: gauss_bayes.ipynb
   - file: resample_logit.ipynb
+  - file: poisson_drift.ipynb
 - caption: Testing, sample size, and experiments
   chapters:
   - file: test_percentile.ipynb
