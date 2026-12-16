@@ -1,0 +1,1395 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Estimating a Poisson rate that holds steady, then drifts: why a gamma prior turns back into exponential smoothing, and a Bayesian filter whose smoothing weight adapts." name="description" />
+<meta property="og:title" content="Smoothing That Adapts" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://allendowney.github.io/DataQnA/poisson_drift.html" />
+<meta property="og:site_name" content="Data Q&A" />
+<meta property="og:description" content="Estimating a Poisson rate that holds steady, then drifts: why a gamma prior turns back into exponential smoothing, and a Bayesian filter whose smoothing weight adapts." />
+<meta property="og:image:width" content="1146" />
+<meta property="og:image:height" content="600" />
+<meta property="og:image" content="https://allendowney.github.io/DataQnA/_images/social_previews/summary_poisson_drift_8906e5d7.png" />
+<meta property="og:image:alt" content="Suppose that in each period we observe a count, x_t, from a Poisson distribution with rate\lambda_t. And suppose we have reason to think that this rate holds steady for a while, then drifts to a ne..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Smoothing That Adapts &#8212; Data Q&amp;A</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=13237357" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js?v=4a39c7ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'poisson_drift';</script>
+    <link rel="canonical" href="https://allendowney.github.io/DataQnA/poisson_drift.html" />
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Testing percentiles" href="test_percentile.html" />
+    <link rel="prev" title="Resampling and Logistic Regression" href="resample_logit.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Data Q&A</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="index.html">
+                    Data Q&A: Answering the Real Questions with Python
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Probability and distributions</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="pmf_and_pdf.html">PMFs and PDFs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="likelihood.html">Density and Likelihood</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gambler.html">Gamblers and Large Numbers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hazard.html">Hazard and Survival</a></li>
+<li class="toctree-l1"><a class="reference internal" href="poisson_process.html">Poisson Processes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="poisson_umm.html">Do People Um at Random?</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Summarizing data</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="standard_dev.html">Which Standard Deviation?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="count_data.html">Standard deviation of a count variable</a></li>
+<li class="toctree-l1"><a class="reference internal" href="percentile_rank.html">What is a Percentile Rank?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="likert_mean.html">Likert scale analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="combine_risk.html">Combining Risks</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Estimation and uncertainty</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="confidence.html">What does a confidence interval mean?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="proportions.html">Bootstrapping a Proportion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="harmonic.html">Bootstrapping the harmonic mean</a></li>
+<li class="toctree-l1"><a class="reference internal" href="low_percentile.html">Bootstrapping percentiles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gauss_bayes.html">Estimation with Small Samples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="resample_logit.html">Resampling and Logistic Regression</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Smoothing That Adapts</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Testing, sample size, and experiments</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="test_percentile.html">Testing percentiles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="diff_slope.html">Testing a Difference in Slopes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bernoulli.html">Bernoulli’s Sample Size</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sample_size.html">Sample Size Selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dual_choice.html">Up or Down? Three Experiments, One Question</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Regression and models</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="corr_trend.html">What does “strength” mean?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="good_model.html">How Good is This Model?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="log_heterosked.html">Logarithms and heteroskedasticity</a></li>
+<li class="toctree-l1"><a class="reference internal" href="standardize.html">Standardization and Normalization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="unlabeled_litters.html">Time to a Milestone When You Can’t Tell the Subjects Apart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="immortal_time.html">Immortal Time: Complications, Survival, and Multistate Models</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+<a href="https://github.com/AllenDowney/DataQnA" target="_blank"
+   class="btn btn-sm btn-source-repository-button"
+   title="Source repository"
+   data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+
+</a>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/poisson_drift.ipynb" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Smoothing That Adapts</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-simulation">The simulation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exponential-smoothing-and-the-tradeoff">Exponential smoothing and the tradeoff</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-conjugate-update">The conjugate update</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-filter-that-adapts">A filter that adapts</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choosing-the-parameters">Choosing the parameters</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#comparison">Comparison</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#discussion">Discussion</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="smoothing-that-adapts">
+<h1>Smoothing That Adapts<a class="headerlink" href="#smoothing-that-adapts" title="Link to this heading">#</a></h1>
+<p>Suppose that in each period we observe a count, <span class="math notranslate nohighlight">\(x_t\)</span>, from a Poisson distribution with rate <span class="math notranslate nohighlight">\(\lambda_t\)</span>.
+And suppose we have reason to think that this rate holds steady for a while, then drifts to a new level, then holds steady again.
+After each period, we want an estimate of the current rate.</p>
+<p>A common approach to problems like this is exponential smoothing, but that forces a tradeoff: if it responds quickly to drift, it’s noisy when the rate is steady; if it’s smooth when the rate is steady, it lags during drift. What we want is a smoothing parameter that changes – small when the rate is steady and large when it’s moving. How can we get one?</p>
+<p>That’s my summary of this <a class="reference external" href="https://stats.stackexchange.com/questions/679995">question from Cross Validated</a>, the statistics Q&amp;A site:</p>
+<blockquote>
+<div><p>Consider a Poisson process where the parameter experiences periods of relatively steady-state followed by periods of drift, with the requirement to estimate this parameter after regular time periods. For parameter estimation I first considered double exponential smoothing, however I was not impressed with the performance for this particular application. My primary dissatisfaction with this method was that if the parameters are set to encourage a quick response during transition periods then the periods of steady-state are noisy, and vice versa.</p>
+<p>Next I considered a Bayesian approach where a gamma conjugate prior with hyperparameters <span class="math notranslate nohighlight">\(\alpha\)</span> and <span class="math notranslate nohighlight">\(\beta\)</span> was used to model the Poisson rate parameter <span class="math notranslate nohighlight">\(\lambda_t\)</span>. […] If one defines the mean of the prior distribution to equal the parameter value in the previous time step, then <span class="math notranslate nohighlight">\(\alpha/\beta = \lambda_{t-1}\)</span>. […] If <span class="math notranslate nohighlight">\(\beta\)</span> is a positive constant then one sees this is exponential smoothing for the mean of the posterior distribution, i.e. back to step one.</p>
+<p>However, this naturally leads one to consider if one can put a distribution on the hyperparameter(s) to reflect a changing value for the “exponential smoothing parameter”. […]</p>
+<p>Bottom line, is there a way to use the information in the Poisson distribution and the sample <span class="math notranslate nohighlight">\(x_t\)</span> to update the exponential smoothing parameter using a Bayesian or other (preferably analytical) approach?</p>
+</div></blockquote>
+<p>OP’s derivation is correct; it shows why their Bayesian update turned back into exponential smoothing. In this notebook, I’ll show:</p>
+<ol class="arabic simple">
+<li><p>What the hyperparameter <span class="math notranslate nohighlight">\(\beta\)</span> means, and why a gamma prior alone can’t make the smoothing weight respond to the data.</p></li>
+<li><p>A model where the amount of change is itself uncertain, which makes the weight adapt.</p></li>
+<li><p>How much better that does than exponential smoothing on simulated data.</p></li>
+</ol>
+<p>To get a weight that adapts, the model has to say that the amount of change is itself uncertain – in OP’s terms, a distribution over <span class="math notranslate nohighlight">\(\beta\)</span> rather than a fixed value. The model I’ll use allows for two kinds of periods, steady and drifting, and works out from the data which kind we’re in. With this model, the weight is small when the rate is steady and goes up when a drift starts. In the simulation, its errors in steady periods are about 35% smaller than those of the best-tuned exponential smoothing, and close to those of an oracle that knows when each steady stretch began. During drifts it does about as well.</p>
+<p><a class="reference external" href="https://colab.research.google.com/github/AllenDowney/DataQnA/blob/main/nb/poisson_drift.ipynb">Click here to run this notebook on Colab</a>.</p>
+<p>I’ll download a utilities module with some of my frequently-used functions, and then import the libraries we’ll need.</p>
+<div class="cell tag_remove-print tag_hide-cell docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell content</p>
+<p class="expanded admonition-title">Hide code cell content</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">os.path</span><span class="w"> </span><span class="kn">import</span> <span class="n">basename</span><span class="p">,</span> <span class="n">exists</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">download</span><span class="p">(</span><span class="n">url</span><span class="p">):</span>
+    <span class="n">filename</span> <span class="o">=</span> <span class="n">basename</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">exists</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">urllib.request</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlretrieve</span>
+
+        <span class="n">local</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">urlretrieve</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Downloaded "</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">local</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">filename</span>
+
+<span class="n">download</span><span class="p">(</span><span class="s1">'https://github.com/AllenDowney/DataQnA/raw/main/nb/utils.py'</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+</details>
+</div>
+<div class="cell tag_remove-print tag_hide-cell docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell content</p>
+<p class="expanded admonition-title">Hide code cell content</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">legacy</span><span class="o">=</span><span class="s1">'1.25'</span><span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">decorate</span>
+</pre></div>
+</div>
+</div>
+</details>
+</div>
+<section id="the-simulation">
+<h2>The simulation<a class="headerlink" href="#the-simulation" title="Link to this heading">#</a></h2>
+<p>OP didn’t provide data, so I’ll simulate series where we know the true rate. Each series has 400 periods. The rate starts at 100 counts per period and alternates between steady stretches of 40 to 100 periods and drifts of 10 to 30 periods. Each drift multiplies or divides the rate by a factor between 1.3 and 2, moving linearly from the old level to the new one; if that would take the rate outside the range from 40 to 300, it goes the other way.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">T</span> <span class="o">=</span> <span class="mi">400</span>
+<span class="n">LAM0</span><span class="p">,</span> <span class="n">LAM_MIN</span><span class="p">,</span> <span class="n">LAM_MAX</span> <span class="o">=</span> <span class="mf">100.0</span><span class="p">,</span> <span class="mf">40.0</span><span class="p">,</span> <span class="mf">300.0</span>
+<span class="n">STEADY</span><span class="p">,</span> <span class="n">DRIFT</span><span class="p">,</span> <span class="n">FACTOR</span> <span class="o">=</span> <span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.3</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="n">rng</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Return the true rate, a boolean array marking drift periods, and the counts."""</span>
+    <span class="n">lam</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">T</span><span class="p">)</span>
+    <span class="n">drifting</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
+    <span class="n">t</span><span class="p">,</span> <span class="n">level</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">LAM0</span>
+    <span class="k">while</span> <span class="n">t</span> <span class="o">&lt;</span> <span class="n">T</span><span class="p">:</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="n">STEADY</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">STEADY</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">lam</span><span class="p">[</span><span class="n">t</span> <span class="p">:</span> <span class="n">t</span> <span class="o">+</span> <span class="n">n</span><span class="p">]</span> <span class="o">=</span> <span class="n">level</span>
+        <span class="n">t</span> <span class="o">+=</span> <span class="n">n</span>
+        <span class="k">if</span> <span class="n">t</span> <span class="o">&gt;=</span> <span class="n">T</span><span class="p">:</span>
+            <span class="k">break</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="n">DRIFT</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">DRIFT</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">factor</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">*</span><span class="n">FACTOR</span><span class="p">)</span>
+        <span class="n">target</span> <span class="o">=</span> <span class="n">level</span> <span class="o">*</span> <span class="n">factor</span> <span class="k">if</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">0.5</span> <span class="k">else</span> <span class="n">level</span> <span class="o">/</span> <span class="n">factor</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">LAM_MIN</span> <span class="o">&lt;=</span> <span class="n">target</span> <span class="o">&lt;=</span> <span class="n">LAM_MAX</span><span class="p">:</span>
+            <span class="n">target</span> <span class="o">=</span> <span class="n">level</span> <span class="o">/</span> <span class="n">factor</span> <span class="k">if</span> <span class="n">target</span> <span class="o">&gt;</span> <span class="n">level</span> <span class="k">else</span> <span class="n">level</span> <span class="o">*</span> <span class="n">factor</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">level</span> <span class="o">+</span> <span class="p">(</span><span class="n">target</span> <span class="o">-</span> <span class="n">level</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">T</span> <span class="o">-</span> <span class="n">t</span><span class="p">)</span>
+        <span class="n">lam</span><span class="p">[</span><span class="n">t</span> <span class="p">:</span> <span class="n">t</span> <span class="o">+</span> <span class="n">m</span><span class="p">]</span> <span class="o">=</span> <span class="n">path</span><span class="p">[:</span><span class="n">m</span><span class="p">]</span>
+        <span class="n">drifting</span><span class="p">[</span><span class="n">t</span> <span class="p">:</span> <span class="n">t</span> <span class="o">+</span> <span class="n">m</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="n">t</span> <span class="o">+=</span> <span class="n">n</span>
+        <span class="n">level</span> <span class="o">=</span> <span class="n">target</span>
+    <span class="k">return</span> <span class="n">lam</span><span class="p">,</span> <span class="n">drifting</span><span class="p">,</span> <span class="n">rng</span><span class="o">.</span><span class="n">poisson</span><span class="p">(</span><span class="n">lam</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>I’ll make 20 series for choosing the parameters of each method, and 100 more for comparing them. A single series has only about four drifts, so comparing methods on one series would be mostly noise.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">make_set</span><span class="p">(</span><span class="n">seed_seq</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+    <span class="n">series</span> <span class="o">=</span> <span class="p">[</span><span class="n">simulate</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">s</span><span class="p">))</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">seed_seq</span><span class="o">.</span><span class="n">spawn</span><span class="p">(</span><span class="n">n</span><span class="p">)]</span>
+    <span class="n">lam</span><span class="p">,</span> <span class="n">drifting</span><span class="p">,</span> <span class="n">x</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">series</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">lam</span><span class="p">,</span> <span class="n">drifting</span><span class="p">,</span> <span class="n">x</span>
+
+
+<span class="n">train_ss</span><span class="p">,</span> <span class="n">test_ss</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">SeedSequence</span><span class="p">(</span><span class="mi">679995</span><span class="p">)</span><span class="o">.</span><span class="n">spawn</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">lam_train</span><span class="p">,</span> <span class="n">drift_train</span><span class="p">,</span> <span class="n">x_train</span> <span class="o">=</span> <span class="n">make_set</span><span class="p">(</span><span class="n">train_ss</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+<span class="n">lam_test</span><span class="p">,</span> <span class="n">drift_test</span><span class="p">,</span> <span class="n">x_test</span> <span class="o">=</span> <span class="n">make_set</span><span class="p">(</span><span class="n">test_ss</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Here’s the first test series, which I’ll use for the examples. The shaded regions are the drifts.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">lam0</span><span class="p">,</span> <span class="n">drift0</span><span class="p">,</span> <span class="n">x0</span> <span class="o">=</span> <span class="n">lam_test</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">drift_test</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">x_test</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">periods</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">T</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">shade_drift</span><span class="p">(</span><span class="n">drifting</span><span class="o">=</span><span class="n">drift0</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">drifting</span><span class="p">):</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">axvspan</span><span class="p">(</span><span class="n">t</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">t</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C1"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.12</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">plot_truth</span><span class="p">():</span>
+    <span class="n">shade_drift</span><span class="p">()</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">periods</span><span class="p">,</span> <span class="n">x0</span><span class="p">,</span> <span class="s2">"."</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.6"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"counts"</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">periods</span><span class="p">,</span> <span class="n">lam0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"k"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"true rate"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">plot_truth</span><span class="p">()</span>
+<span class="n">decorate</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Period"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Count"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/02388741aedccc15f90f603b782070f96e78776c374dac79649f6fd99287520c.png" src="_images/02388741aedccc15f90f603b782070f96e78776c374dac79649f6fd99287520c.png" />
+</div>
+</div>
+<p>The rate drifts down twice and then up once. Within the steady stretches the counts vary a lot – the standard deviation of a Poisson count with mean 100 is 10 – so a single count is not a precise estimate of the rate.</p>
+</section>
+<section id="exponential-smoothing-and-the-tradeoff">
+<h2>Exponential smoothing and the tradeoff<a class="headerlink" href="#exponential-smoothing-and-the-tradeoff" title="Link to this heading">#</a></h2>
+<p>Exponential smoothing estimates the rate with a weighted average of the latest count and the previous estimate:</p>
+<div class="math notranslate nohighlight">
+\[\hat\lambda_t = \alpha x_t + (1 - \alpha) \hat\lambda_{t-1}\]</div>
+<p>Double exponential smoothing (Holt’s method) adds a trend that is updated the same way, with a second parameter. StatsModels provides both, as <code class="docutils literal notranslate"><span class="pre">SimpleExpSmoothing</span></code> and <code class="docutils literal notranslate"><span class="pre">Holt</span></code>. I’ll start each one at the first count.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">statsmodels.tsa.holtwinters</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleExpSmoothing</span><span class="p">,</span> <span class="n">Holt</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ses</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">alpha</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Simple exponential smoothing of one series; returns the estimates."""</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">SimpleExpSmoothing</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span> <span class="n">initialization_method</span><span class="o">=</span><span class="s2">"known"</span><span class="p">,</span> <span class="n">initial_level</span><span class="o">=</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">smoothing_level</span><span class="o">=</span><span class="n">alpha</span><span class="p">,</span> <span class="n">optimized</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">level</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Here are the results with a small and a large value of <span class="math notranslate nohighlight">\(\alpha\)</span>.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">plot_truth</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">alpha</span> <span class="ow">in</span> <span class="p">[</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">]:</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">periods</span><span class="p">,</span> <span class="n">ses</span><span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="n">alpha</span><span class="p">),</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"α = </span><span class="si">{</span><span class="n">alpha</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">decorate</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Period"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Count"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/8899dbc601cc45a0ef83f18c5c7f613ec7db35ae43c032637123206c258b6fe9.png" src="_images/8899dbc601cc45a0ef83f18c5c7f613ec7db35ae43c032637123206c258b6fe9.png" />
+</div>
+</div>
+<p>That’s OP’s complaint. With <span class="math notranslate nohighlight">\(\alpha = 0.05\)</span> the estimates are smooth during steady stretches, but they lag far behind during drifts. With <span class="math notranslate nohighlight">\(\alpha = 0.4\)</span> they keep up with drifts, but during steady stretches they wander by 5 or 10 percent.</p>
+</section>
+<section id="the-conjugate-update">
+<h2>The conjugate update<a class="headerlink" href="#the-conjugate-update" title="Link to this heading">#</a></h2>
+<p>Now let’s look at OP’s Bayesian version. If the prior distribution of <span class="math notranslate nohighlight">\(\lambda_t\)</span> is a gamma distribution with shape <span class="math notranslate nohighlight">\(\alpha\)</span> and rate <span class="math notranslate nohighlight">\(\beta\)</span>, and we observe one count <span class="math notranslate nohighlight">\(x_t\)</span>, the posterior is a gamma distribution with shape <span class="math notranslate nohighlight">\(\alpha + x_t\)</span> and rate <span class="math notranslate nohighlight">\(\beta + 1\)</span>, so the posterior mean is</p>
+<div class="math notranslate nohighlight">
+\[\frac{\alpha + x_t}{\beta + 1}\]</div>
+<p>If we choose the prior so its mean is the previous estimate, <span class="math notranslate nohighlight">\(\alpha / \beta = \lambda_{t-1}\)</span>, the posterior mean is</p>
+<div class="math notranslate nohighlight">
+\[\frac{\beta}{\beta + 1} \lambda_{t-1} + \frac{1}{\beta + 1} x_t\]</div>
+<p>which is exponential smoothing with weight <span class="math notranslate nohighlight">\(1 / (\beta + 1)\)</span>.</p>
+<p>So what is <span class="math notranslate nohighlight">\(\beta\)</span>? Each observation adds 1 to the rate parameter, so <span class="math notranslate nohighlight">\(\beta\)</span> is the number of observations’ worth of information the prior contains. With the mean fixed, it controls how sure we are about <span class="math notranslate nohighlight">\(\lambda_t\)</span> before we see <span class="math notranslate nohighlight">\(x_t\)</span>: the prior variance is <span class="math notranslate nohighlight">\(\lambda_{t-1} / \beta\)</span>. That’s the key to OP’s question. How much weight the new count should get depends on how sure we are about the rate before we see it, and that depends on how much the rate might have changed since the last period.</p>
+<p>OP’s update keeps the mean of the previous posterior but throws away its precision, replacing it with a fixed <span class="math notranslate nohighlight">\(\beta\)</span>. A better approach carries the posterior forward through a model of how the rate changes. A classic way to do that with the gamma distribution is a <strong>discount filter</strong> (<a class="reference external" href="https://doi.org/10.1111/j.2517-6161.1986.tb01392.x">Smith and Miller, 1986</a>; <a class="reference external" href="https://doi.org/10.1080/07350015.1989.10509750">Harvey and Fernandes, 1989</a>): if the posterior after period <span class="math notranslate nohighlight">\(t-1\)</span> has shape <span class="math notranslate nohighlight">\(a\)</span> and rate <span class="math notranslate nohighlight">\(b\)</span>, the prior for period <span class="math notranslate nohighlight">\(t\)</span> has shape <span class="math notranslate nohighlight">\(\omega a\)</span> and rate <span class="math notranslate nohighlight">\(\omega b\)</span>, where <span class="math notranslate nohighlight">\(\omega\)</span> is between 0 and 1. That keeps the mean the same and inflates the variance by a factor of <span class="math notranslate nohighlight">\(1/\omega\)</span>, to reflect our uncertainty about how much the rate has changed. Then we update with the new count as before. In OP’s notation, the prior for period <span class="math notranslate nohighlight">\(t\)</span> has <span class="math notranslate nohighlight">\(\alpha = \omega a\)</span> and <span class="math notranslate nohighlight">\(\beta = \omega b\)</span>: the same mean as OP’s prior, but with <span class="math notranslate nohighlight">\(\beta\)</span> carried forward from the previous posterior instead of fixed.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.special</span><span class="w"> </span><span class="kn">import</span> <span class="n">digamma</span><span class="p">,</span> <span class="n">gammaln</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">nb_logpmf</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Log probability of x if x ~ Poisson(lam) and lam ~ Gamma(a, rate b)."""</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">gammaln</span><span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">x</span><span class="p">)</span> <span class="o">-</span> <span class="n">gammaln</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">-</span> <span class="n">gammaln</span><span class="p">(</span><span class="n">x</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="o">+</span> <span class="n">a</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">b</span> <span class="o">/</span> <span class="p">(</span><span class="n">b</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span> <span class="o">-</span> <span class="n">x</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">b</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">discount_filter</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">omega</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="mf">0.9</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Run the discount filter on a series or a batch of series.</span>
+
+<span class="sd">    Returns a dict of arrays: est, lo, hi, forecast, logpred, weight.</span>
+<span class="sd">    """</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_2d</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">)</span>    <span class="c1"># nearly flat starting prior</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"est"</span><span class="p">,</span> <span class="s2">"lo"</span><span class="p">,</span> <span class="s2">"hi"</span><span class="p">,</span> <span class="s2">"forecast"</span><span class="p">,</span> <span class="s2">"logpred"</span><span class="p">,</span> <span class="s2">"weight"</span><span class="p">]</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">}</span>
+    <span class="n">q</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">level</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>
+        <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">omega</span> <span class="o">*</span> <span class="n">a</span><span class="p">,</span> <span class="n">omega</span> <span class="o">*</span> <span class="n">b</span>    <span class="c1"># carry the posterior forward</span>
+        <span class="k">if</span> <span class="n">t</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">out</span><span class="p">[</span><span class="s2">"forecast"</span><span class="p">][:,</span> <span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">a</span> <span class="o">/</span> <span class="n">b</span>
+        <span class="n">out</span><span class="p">[</span><span class="s2">"weight"</span><span class="p">][:,</span> <span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="n">b</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">out</span><span class="p">[</span><span class="s2">"logpred"</span><span class="p">][:,</span> <span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">nb_logpmf</span><span class="p">(</span><span class="n">x</span><span class="p">[:,</span> <span class="n">t</span><span class="p">],</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+        <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">a</span> <span class="o">+</span> <span class="n">x</span><span class="p">[:,</span> <span class="n">t</span><span class="p">],</span> <span class="n">b</span> <span class="o">+</span> <span class="mi">1</span>    <span class="c1"># update with the new count</span>
+        <span class="n">out</span><span class="p">[</span><span class="s2">"est"</span><span class="p">][:,</span> <span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">digamma</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>    <span class="c1"># exp of the posterior mean of log(lam), see below</span>
+        <span class="n">out</span><span class="p">[</span><span class="s2">"lo"</span><span class="p">][:,</span> <span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">gamma</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mi">1</span> <span class="o">/</span> <span class="n">b</span><span class="p">)</span>
+        <span class="n">out</span><span class="p">[</span><span class="s2">"hi"</span><span class="p">][:,</span> <span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">gamma</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">q</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mi">1</span> <span class="o">/</span> <span class="n">b</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">out</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>The function returns the estimates and 90% credible intervals, along with the forecast for each period, the probability of each count under the prior predictive distribution, and the smoothing weight, <span class="math notranslate nohighlight">\(1 / (\beta + 1)\)</span>, where <span class="math notranslate nohighlight">\(\beta = \omega b\)</span> is the rate parameter of the prior. For the estimate, I use the exponential of the posterior mean of <span class="math notranslate nohighlight">\(\log \lambda\)</span>, rather than the posterior mean of <span class="math notranslate nohighlight">\(\lambda\)</span>, because later I’ll measure errors on a log scale, and this is the estimate that minimizes the expected squared error of <span class="math notranslate nohighlight">\(\log \lambda\)</span>.</p>
+<p>That weight is the answer to OP’s question about <span class="math notranslate nohighlight">\(\beta\)</span>. After each period, the rate parameter becomes <span class="math notranslate nohighlight">\(b_t = \omega b_{t-1} + 1\)</span>, which doesn’t depend on the data at all. It converges to <span class="math notranslate nohighlight">\(1 / (1 - \omega)\)</span>, so the smoothing weight converges to <span class="math notranslate nohighlight">\(1 - \omega\)</span>. Whatever the counts are, the weight follows the same schedule: once it settles down, this is exponential smoothing again, with weight <span class="math notranslate nohighlight">\(1 - \omega\)</span>, and OP’s fixed <span class="math notranslate nohighlight">\(\beta\)</span> corresponds to <span class="math notranslate nohighlight">\(\omega / (1 - \omega)\)</span>.</p>
+<p>We can confirm that by running the filter with <span class="math notranslate nohighlight">\(\omega = 0.7\)</span> and comparing it with exponential smoothing with <span class="math notranslate nohighlight">\(\alpha = 0.3\)</span>.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">disc</span> <span class="o">=</span> <span class="n">discount_filter</span><span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">)</span>
+<span class="n">es</span> <span class="o">=</span> <span class="n">ses</span><span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">disc</span><span class="p">[</span><span class="s2">"est"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">es</span><span class="p">)[</span><span class="mi">20</span><span class="p">:]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">/</span> <span class="n">es</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>0.00222371902956342
+</pre></div>
+</div>
+</div>
+</div>
+<p>After the first few periods, they differ by at most 0.2 percent (the small difference is between the posterior mean of the rate and the exponential of the posterior mean of its log).</p>
+<p>What the Bayesian version adds is a way to learn the smoothing parameter from the data. The prior predictive distribution of each count is a negative binomial distribution, so the product of these probabilities is the likelihood of <span class="math notranslate nohighlight">\(\omega\)</span>. Here’s the posterior distribution of <span class="math notranslate nohighlight">\(\omega\)</span> for the example series, with a uniform prior.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">omegas</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.995</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+<span class="n">loglike</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">discount_filter</span><span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="n">w</span><span class="p">)[</span><span class="s2">"logpred"</span><span class="p">][</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">:]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">omegas</span><span class="p">])</span>
+<span class="n">posterior</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">loglike</span> <span class="o">-</span> <span class="n">loglike</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+<span class="n">posterior</span> <span class="o">/=</span> <span class="n">posterior</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">omegas</span><span class="p">,</span> <span class="n">posterior</span><span class="p">)</span>
+<span class="n">decorate</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"ω"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Posterior probability"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/5212f9954735c806e9677a904e0cac14ffcecb59adbcb19ec7683f059c207e24.png" src="_images/5212f9954735c806e9677a904e0cac14ffcecb59adbcb19ec7683f059c207e24.png" />
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">omegas</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">posterior</span><span class="p">)]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>0.785
+</pre></div>
+</div>
+</div>
+</div>
+<p>The most likely value is about 0.79, which corresponds to a smoothing weight of 0.21. This is one answer to OP’s question: it uses the Poisson likelihood and the data to choose the smoothing parameter, all analytically. But it chooses one value for the whole series. A model that says the rate changes by about the same amount every period can only produce a fixed weight. To get a weight that is small when the rate is steady and large when it’s moving, we need a model where the amount of change is itself uncertain.</p>
+<p>That also answers OP’s question about which hyperparameter should vary. With the prior mean fixed at <span class="math notranslate nohighlight">\(\lambda_{t-1}\)</span>, the one to vary is <span class="math notranslate nohighlight">\(\beta\)</span>, with <span class="math notranslate nohighlight">\(\alpha = \beta \lambda_{t-1}\)</span>. If we put a distribution on <span class="math notranslate nohighlight">\(\beta\)</span>, the prior is a mixture of gamma distributions with the same mean and different precisions. That’s not a conjugate prior in the usual sense, because the posterior is not a single gamma distribution, but the update is still simple: each component gets the usual gamma update, and its mixture weight is multiplied by the probability it assigned to the count. A count that surprises the precise components shifts weight toward the vague ones, which move further toward the count – so the smoothing weight responds to the data. Bayesian online changepoint detection, described in the Discussion, is an exact, analytic version of this idea. Here I’ll take a different route, with a model of change that follows OP’s description.</p>
+</section>
+<section id="a-filter-that-adapts">
+<h2>A filter that adapts<a class="headerlink" href="#a-filter-that-adapts" title="Link to this heading">#</a></h2>
+<p>The discount filter assumes the rate changes by about the same amount every period. OP’s description suggests something different: in some periods the rate doesn’t change at all, and in others it moves steadily in one direction – and we don’t know which kind of period we’re in. So I’ll use a model with two states, steady and drifting, and let the filter infer from the counts which state the rate is in:</p>
+<ul class="simple">
+<li><p>In the steady state, the rate stays the same, except for a small wobble: a random walk in <span class="math notranslate nohighlight">\(\log \lambda\)</span> with standard deviation 0.002 per period.</p></li>
+<li><p>In the drift state, the log of the rate changes by a slope <span class="math notranslate nohighlight">\(s\)</span> each period, plus the same wobble, and the slope can change a little from one period to the next.</p></li>
+<li><p>Each period, a steady rate starts drifting with probability <span class="math notranslate nohighlight">\(p_{sd}\)</span>, with a slope chosen from a normal distribution with standard deviation <span class="math notranslate nohighlight">\(\tau\)</span> – excluding slopes smaller than 0.01 per period, so a drift is distinguishable from a steady rate. A drifting rate becomes steady with probability <span class="math notranslate nohighlight">\(p_{ds}\)</span>.</p></li>
+</ul>
+<p>The simulated drifts are linear in <span class="math notranslate nohighlight">\(\lambda\)</span> rather than <span class="math notranslate nohighlight">\(\log \lambda\)</span>, but the drifts are short, and the slope can change during a drift, so the difference doesn’t matter much. I set the wobble, the minimum slope, and the resolution of the grid by judgment, without tuning them; <span class="math notranslate nohighlight">\(\tau\)</span>, <span class="math notranslate nohighlight">\(p_{sd}\)</span> and <span class="math notranslate nohighlight">\(p_{ds}\)</span> are chosen with the training data, below.</p>
+<p>Under this model, the posterior distribution is not a gamma distribution, or any other distribution with a formula we can update analytically – it’s a mixture of possibilities for the state and the slope. So we have to compute it numerically.</p>
+<p>Since there are only three unknowns – the state, the log-rate, and the slope – we can use a grid: for each period, an array with the probability of each combination.</p>
+<p>Each period has two steps: a prediction, which moves the probabilities according to the model of change, and an update, which multiplies by the Poisson likelihood of the new count. This is the same idea as the discount filter, with a more flexible model of change.</p>
+<p>To make the prediction step simple, I’ll make the slopes whole multiples of the spacing of the log-rate grid, so a slope moves probability by a whole number of grid cells.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.ndimage</span><span class="w"> </span><span class="kn">import</span> <span class="n">convolve1d</span>
+
+<span class="n">DL</span> <span class="o">=</span> <span class="mf">0.005</span>    <span class="c1"># grid spacing of log(lam)</span>
+<span class="n">LOG_LAM</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mi">15</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mi">600</span><span class="p">)</span> <span class="o">+</span> <span class="n">DL</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">DL</span><span class="p">)</span>    <span class="c1"># grid of log(lam)</span>
+<span class="n">SLOPE_STEPS</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="o">-</span><span class="mi">24</span><span class="p">,</span> <span class="mi">25</span><span class="p">)</span>    <span class="c1"># slopes are SLOPE_STEPS * DL, up to about 0.12 per period</span>
+<span class="n">SIGMA</span> <span class="o">=</span> <span class="mf">0.002</span>    <span class="c1"># sd of the wobble in log(lam) each period</span>
+<span class="n">P_STEP</span> <span class="o">=</span> <span class="mf">0.05</span>    <span class="c1"># probability the slope moves one grid step up (or down) each period</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">shift</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Shift arr along its last axis by k cells, filling with zeros."""</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">arr</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">k</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">out</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">k</span><span class="p">:]</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:</span><span class="o">-</span><span class="n">k</span><span class="p">]</span>
+    <span class="k">elif</span> <span class="n">k</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">out</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="o">-</span><span class="n">k</span><span class="p">:]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">out</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">arr</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">wobble_kernel</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Probabilities of moving m cells, for a normal wobble with sd SIGMA."""</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="mi">4</span> <span class="o">*</span> <span class="n">SIGMA</span> <span class="o">/</span> <span class="n">DL</span><span class="p">)))</span>
+    <span class="n">edges</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="o">-</span><span class="n">m</span><span class="p">,</span> <span class="n">m</span> <span class="o">+</span> <span class="mi">2</span><span class="p">)</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">DL</span>    <span class="c1"># cell boundaries, halfway between cells -m..m</span>
+    <span class="n">kernel</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="n">edges</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">SIGMA</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">kernel</span> <span class="o">/</span> <span class="n">kernel</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>The filter works on a batch of series at once, so each array has a leading dimension for the series. The posterior is stored in two arrays: <code class="docutils literal notranslate"><span class="pre">steady</span></code> has the probability of the steady state for each value of log-rate, and <code class="docutils literal notranslate"><span class="pre">drift</span></code> has the probability of the drift state for each slope and log-rate. After each step, the probabilities are normalized to add up to 1.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">LAM</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">LOG_LAM</span><span class="p">)</span>    <span class="c1"># grid of lam</span>
+<span class="n">KERNEL</span> <span class="o">=</span> <span class="n">wobble_kernel</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">normalize</span><span class="p">(</span><span class="n">steady</span><span class="p">,</span> <span class="n">drift</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Scale the probabilities so they add up to 1 for each series."""</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="n">steady</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">drift</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">steady</span> <span class="o">/</span> <span class="n">total</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">drift</span> <span class="o">/</span> <span class="n">total</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">slope_entry</span><span class="p">(</span><span class="n">tau</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Distribution of the slope when a drift starts: normal, but at least 2 grid steps."""</span>
+    <span class="n">entry</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">pdf</span><span class="p">(</span><span class="n">SLOPE_STEPS</span> <span class="o">*</span> <span class="n">DL</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">tau</span><span class="p">)</span>
+    <span class="n">entry</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">SLOPE_STEPS</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">return</span> <span class="n">entry</span> <span class="o">/</span> <span class="n">entry</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>The prediction step applies the model of change. In the drift state, the slope might move one step up or down. Then each state might switch to the other, and in the drift state the log-rate moves by the slope. Finally, the log-rate in both states gets a small wobble.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="n">steady</span><span class="p">,</span> <span class="n">drift</span><span class="p">,</span> <span class="n">p_sd</span><span class="p">,</span> <span class="n">p_ds</span><span class="p">,</span> <span class="n">entry</span><span class="p">):</span>
+    <span class="c1"># the slope may move one grid step up or down</span>
+    <span class="c1"># (at the ends of the slope range, a little probability is lost; normalize restores it)</span>
+    <span class="n">moved</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">P_STEP</span><span class="p">)</span> <span class="o">*</span> <span class="n">drift</span>
+    <span class="n">moved</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">:]</span> <span class="o">+=</span> <span class="n">P_STEP</span> <span class="o">*</span> <span class="n">drift</span><span class="p">[:,</span> <span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">moved</span><span class="p">[:,</span> <span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+=</span> <span class="n">P_STEP</span> <span class="o">*</span> <span class="n">drift</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">:]</span>
+
+    <span class="c1"># switch states; in the drift state, log(lam) moves by the slope</span>
+    <span class="n">new_steady</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p_sd</span><span class="p">)</span> <span class="o">*</span> <span class="n">steady</span> <span class="o">+</span> <span class="n">p_ds</span> <span class="o">*</span> <span class="n">drift</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">new_drift</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty_like</span><span class="p">(</span><span class="n">drift</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">SLOPE_STEPS</span><span class="p">):</span>
+        <span class="n">new_drift</span><span class="p">[:,</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">shift</span><span class="p">((</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p_ds</span><span class="p">)</span> <span class="o">*</span> <span class="n">moved</span><span class="p">[:,</span> <span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">p_sd</span> <span class="o">*</span> <span class="n">entry</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">steady</span><span class="p">,</span> <span class="n">j</span><span class="p">)</span>
+
+    <span class="c1"># the wobble</span>
+    <span class="n">new_steady</span> <span class="o">=</span> <span class="n">convolve1d</span><span class="p">(</span><span class="n">new_steady</span><span class="p">,</span> <span class="n">KERNEL</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"constant"</span><span class="p">)</span>
+    <span class="n">new_drift</span> <span class="o">=</span> <span class="n">convolve1d</span><span class="p">(</span><span class="n">new_drift</span><span class="p">,</span> <span class="n">KERNEL</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"constant"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">normalize</span><span class="p">(</span><span class="n">new_steady</span><span class="p">,</span> <span class="n">new_drift</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>The update step multiplies by the Poisson likelihood of the new count, for each value of the rate.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="n">steady</span><span class="p">,</span> <span class="n">drift</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+    <span class="n">loglike</span> <span class="o">=</span> <span class="n">x</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">LOG_LAM</span> <span class="o">-</span> <span class="n">LAM</span>
+    <span class="n">like</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">loglike</span> <span class="o">-</span> <span class="n">loglike</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">normalize</span><span class="p">(</span><span class="n">steady</span> <span class="o">*</span> <span class="n">like</span><span class="p">,</span> <span class="n">drift</span> <span class="o">*</span> <span class="n">like</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">,</span> <span class="p">:])</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>After each step, we summarize the distribution. From the prior (after the prediction step), we get the forecast. From the posterior (after the update), we get the estimate, a credible interval, and the probability that the rate is drifting.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">summarize_prior</span><span class="p">(</span><span class="n">steady</span><span class="p">,</span> <span class="n">drift</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Return the forecast, the mean of the prior distribution of lam."""</span>
+    <span class="n">prior</span> <span class="o">=</span> <span class="n">steady</span> <span class="o">+</span> <span class="n">drift</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">prior</span> <span class="o">@</span> <span class="n">LAM</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">estimate</span><span class="p">(</span><span class="n">steady</span><span class="p">,</span> <span class="n">drift</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Return the exponential of the posterior mean of log(lam)."""</span>
+    <span class="n">post</span> <span class="o">=</span> <span class="n">steady</span> <span class="o">+</span> <span class="n">drift</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">post</span> <span class="o">@</span> <span class="n">LOG_LAM</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">summarize_posterior</span><span class="p">(</span><span class="n">steady</span><span class="p">,</span> <span class="n">drift</span><span class="p">,</span> <span class="n">level</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Return the estimate, a credible interval, and the probability of the drift state."""</span>
+    <span class="n">post</span> <span class="o">=</span> <span class="n">steady</span> <span class="o">+</span> <span class="n">drift</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">cdf</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">q</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">level</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+    <span class="n">lo</span> <span class="o">=</span> <span class="n">LAM</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">cdf</span> <span class="o">&gt;=</span> <span class="n">q</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)]</span>
+    <span class="n">hi</span> <span class="o">=</span> <span class="n">LAM</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">cdf</span> <span class="o">&gt;=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">q</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)]</span>
+    <span class="k">return</span> <span class="n">estimate</span><span class="p">(</span><span class="n">steady</span><span class="p">,</span> <span class="n">drift</span><span class="p">),</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">,</span> <span class="n">drift</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>To compare with the discount filter, we also want the smoothing weight: how much the estimate moves for each unit of change in the count. Because the posterior is a mixture, the weight isn’t a simple function of the prior, so I’ll measure it directly: starting from the same prior, update with a count one higher and one lower than the one we saw, and see how much the estimate changes.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">smoothing_weight</span><span class="p">(</span><span class="n">steady</span><span class="p">,</span> <span class="n">drift</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Change in the estimate per unit change in the count, from the same prior."""</span>
+    <span class="n">up</span> <span class="o">=</span> <span class="n">estimate</span><span class="p">(</span><span class="o">*</span><span class="n">update</span><span class="p">(</span><span class="n">steady</span><span class="p">,</span> <span class="n">drift</span><span class="p">,</span> <span class="n">x</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="n">down</span> <span class="o">=</span> <span class="n">estimate</span><span class="p">(</span><span class="o">*</span><span class="n">update</span><span class="p">(</span><span class="n">steady</span><span class="p">,</span> <span class="n">drift</span><span class="p">,</span> <span class="n">x</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">up</span> <span class="o">-</span> <span class="n">down</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Here’s the filter, which puts these steps together. It starts in the steady state, with a uniform distribution of log-rate.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">grid_filter</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">tau</span><span class="p">,</span> <span class="n">p_sd</span><span class="p">,</span> <span class="n">p_ds</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="mf">0.9</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Run the grid filter on a series or a batch of series.</span>
+
+<span class="sd">    Returns a dict of arrays: forecast, weight, est, lo, hi, p_drift.</span>
+<span class="sd">    """</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_2d</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="n">entry</span> <span class="o">=</span> <span class="n">slope_entry</span><span class="p">(</span><span class="n">tau</span><span class="p">)</span>
+    <span class="n">steady</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="n">n</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">LOG_LAM</span><span class="p">)),</span> <span class="mi">1</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">LOG_LAM</span><span class="p">))</span>
+    <span class="n">drift</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">n</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">SLOPE_STEPS</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">LOG_LAM</span><span class="p">)))</span>
+
+    <span class="n">keys</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"forecast"</span><span class="p">,</span> <span class="s2">"weight"</span><span class="p">,</span> <span class="s2">"est"</span><span class="p">,</span> <span class="s2">"lo"</span><span class="p">,</span> <span class="s2">"hi"</span><span class="p">,</span> <span class="s2">"p_drift"</span><span class="p">]</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">}</span>
+    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>
+        <span class="k">if</span> <span class="n">t</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">steady</span><span class="p">,</span> <span class="n">drift</span> <span class="o">=</span> <span class="n">predict</span><span class="p">(</span><span class="n">steady</span><span class="p">,</span> <span class="n">drift</span><span class="p">,</span> <span class="n">p_sd</span><span class="p">,</span> <span class="n">p_ds</span><span class="p">,</span> <span class="n">entry</span><span class="p">)</span>
+            <span class="n">out</span><span class="p">[</span><span class="s2">"forecast"</span><span class="p">][:,</span> <span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">summarize_prior</span><span class="p">(</span><span class="n">steady</span><span class="p">,</span> <span class="n">drift</span><span class="p">)</span>
+            <span class="n">out</span><span class="p">[</span><span class="s2">"weight"</span><span class="p">][:,</span> <span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">smoothing_weight</span><span class="p">(</span><span class="n">steady</span><span class="p">,</span> <span class="n">drift</span><span class="p">,</span> <span class="n">x</span><span class="p">[:,</span> <span class="n">t</span><span class="p">])</span>
+        <span class="n">steady</span><span class="p">,</span> <span class="n">drift</span> <span class="o">=</span> <span class="n">update</span><span class="p">(</span><span class="n">steady</span><span class="p">,</span> <span class="n">drift</span><span class="p">,</span> <span class="n">x</span><span class="p">[:,</span> <span class="n">t</span><span class="p">])</span>
+        <span class="n">est</span><span class="p">,</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">,</span> <span class="n">p_drift</span> <span class="o">=</span> <span class="n">summarize_posterior</span><span class="p">(</span><span class="n">steady</span><span class="p">,</span> <span class="n">drift</span><span class="p">,</span> <span class="n">level</span><span class="p">)</span>
+        <span class="n">out</span><span class="p">[</span><span class="s2">"est"</span><span class="p">][:,</span> <span class="n">t</span><span class="p">],</span> <span class="n">out</span><span class="p">[</span><span class="s2">"lo"</span><span class="p">][:,</span> <span class="n">t</span><span class="p">],</span> <span class="n">out</span><span class="p">[</span><span class="s2">"hi"</span><span class="p">][:,</span> <span class="n">t</span><span class="p">],</span> <span class="n">out</span><span class="p">[</span><span class="s2">"p_drift"</span><span class="p">][:,</span> <span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">est</span><span class="p">,</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">,</span> <span class="n">p_drift</span>
+    <span class="k">return</span> <span class="n">out</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="choosing-the-parameters">
+<h2>Choosing the parameters<a class="headerlink" href="#choosing-the-parameters" title="Link to this heading">#</a></h2>
+<p>Each method has parameters: <span class="math notranslate nohighlight">\(\alpha\)</span> for exponential smoothing, a level and a trend parameter for Holt’s method, <span class="math notranslate nohighlight">\(\omega\)</span> for the discount filter, and <span class="math notranslate nohighlight">\(\tau\)</span>, <span class="math notranslate nohighlight">\(p_{sd}\)</span> and <span class="math notranslate nohighlight">\(p_{ds}\)</span> for the grid filter. To treat them the same way, I’ll choose each method’s parameters to make its one-step forecasts as good as possible for the 20 training series. To measure the quality of a forecast, I’ll use the Poisson deviance, which measures how far each count is from its forecast, taking into account that larger counts vary more. The first 20 periods of each series are left out of all the measurements, because every method needs a few periods to get started.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">BURN</span> <span class="o">=</span> <span class="mi">20</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">deviance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">forecast</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Mean Poisson deviance of one-step forecasts."""</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">mu</span> <span class="o">=</span> <span class="n">x</span><span class="p">[:,</span> <span class="n">BURN</span><span class="p">:]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span> <span class="n">forecast</span><span class="p">[:,</span> <span class="n">BURN</span><span class="p">:]</span>
+    <span class="n">xlogx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">x</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">x</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">mu</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">xlogx</span> <span class="o">-</span> <span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="n">mu</span><span class="p">)))</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>To choose the parameters, and later to trace the whole tradeoff, we’ll run exponential smoothing and Holt’s method thousands of times on 120 series. StatsModels fits one series at a time, which would take several minutes, so here are versions that run a batch of series at once. Each returns the estimates and the one-step forecasts; Holt’s estimates are floored at 0.5 so we can take logs.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">exp_smooth</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">alpha</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Simple exponential smoothing. Returns the estimates and the one-step forecasts."""</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_2d</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">est</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty_like</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="n">forecast</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">x</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">est</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">s</span>
+    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>
+        <span class="n">forecast</span><span class="p">[:,</span> <span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">s</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="n">alpha</span> <span class="o">*</span> <span class="n">x</span><span class="p">[:,</span> <span class="n">t</span><span class="p">]</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">alpha</span><span class="p">)</span> <span class="o">*</span> <span class="n">s</span>
+        <span class="n">est</span><span class="p">[:,</span> <span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">s</span>
+    <span class="k">return</span> <span class="n">est</span><span class="p">,</span> <span class="n">forecast</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">holt</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">smoothing_trend</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Holt's method, starting with level x[0] and trend 0."""</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_2d</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">est</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty_like</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="n">forecast</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+    <span class="n">level</span><span class="p">,</span> <span class="n">trend</span> <span class="o">=</span> <span class="n">x</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+    <span class="n">est</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">level</span>
+    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>
+        <span class="n">forecast</span><span class="p">[:,</span> <span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">level</span> <span class="o">+</span> <span class="n">trend</span>
+        <span class="n">new</span> <span class="o">=</span> <span class="n">alpha</span> <span class="o">*</span> <span class="n">x</span><span class="p">[:,</span> <span class="n">t</span><span class="p">]</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">alpha</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">level</span> <span class="o">+</span> <span class="n">trend</span><span class="p">)</span>
+        <span class="n">trend</span> <span class="o">=</span> <span class="n">smoothing_trend</span> <span class="o">*</span> <span class="p">(</span><span class="n">new</span> <span class="o">-</span> <span class="n">level</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">smoothing_trend</span><span class="p">)</span> <span class="o">*</span> <span class="n">trend</span>
+        <span class="n">level</span> <span class="o">=</span> <span class="n">new</span>
+        <span class="n">est</span><span class="p">[:,</span> <span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">level</span>
+    <span class="n">floor</span> <span class="o">=</span> <span class="mf">0.5</span>    <span class="c1"># keep the estimates positive so we can take logs</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">est</span><span class="p">,</span> <span class="n">floor</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">forecast</span><span class="p">,</span> <span class="n">floor</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>They give the same results as StatsModels:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fit</span> <span class="o">=</span> <span class="n">Holt</span><span class="p">(</span><span class="n">x0</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span> <span class="n">initialization_method</span><span class="o">=</span><span class="s2">"known"</span><span class="p">,</span> <span class="n">initial_level</span><span class="o">=</span><span class="n">x0</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">initial_trend</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<span class="n">fit</span> <span class="o">=</span> <span class="n">fit</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">smoothing_level</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">smoothing_trend</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">optimized</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">level</span><span class="p">,</span> <span class="n">holt</span><span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">)[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]),</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">ses</span><span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">),</span> <span class="n">exp_smooth</span><span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">)[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(True, True)
+</pre></div>
+</div>
+</div>
+</div>
+<p>Now the parameters. Exponential smoothing and the discount filter are fast, so we can try a lot of values.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">alphas</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
+<span class="n">dev</span> <span class="o">=</span> <span class="p">[</span><span class="n">deviance</span><span class="p">(</span><span class="n">x_train</span><span class="p">,</span> <span class="n">exp_smooth</span><span class="p">(</span><span class="n">x_train</span><span class="p">,</span> <span class="n">a</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">alphas</span><span class="p">]</span>
+<span class="n">alpha_best</span> <span class="o">=</span> <span class="n">alphas</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">dev</span><span class="p">)]</span>
+
+<span class="n">dev</span> <span class="o">=</span> <span class="p">[</span><span class="n">deviance</span><span class="p">(</span><span class="n">x_train</span><span class="p">,</span> <span class="n">discount_filter</span><span class="p">(</span><span class="n">x_train</span><span class="p">,</span> <span class="n">w</span><span class="p">)[</span><span class="s2">"forecast"</span><span class="p">])</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">omegas</span><span class="p">]</span>
+<span class="n">omega_best</span> <span class="o">=</span> <span class="n">omegas</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">dev</span><span class="p">)]</span>
+
+<span class="n">holt_alphas</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
+<span class="n">holt_trends</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.001</span><span class="p">,</span> <span class="mf">0.002</span><span class="p">,</span> <span class="mf">0.003</span><span class="p">,</span> <span class="mf">0.004</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.005</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mi">30</span><span class="p">)])</span>
+<span class="n">holt_params</span> <span class="o">=</span> <span class="p">[(</span><span class="n">a</span><span class="p">,</span> <span class="n">tr</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">holt_alphas</span> <span class="k">for</span> <span class="n">tr</span> <span class="ow">in</span> <span class="n">holt_trends</span><span class="p">]</span>
+<span class="n">dev</span> <span class="o">=</span> <span class="p">[</span><span class="n">deviance</span><span class="p">(</span><span class="n">x_train</span><span class="p">,</span> <span class="n">holt</span><span class="p">(</span><span class="n">x_train</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">tr</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">tr</span> <span class="ow">in</span> <span class="n">holt_params</span><span class="p">]</span>
+<span class="n">holt_best</span> <span class="o">=</span> <span class="n">holt_params</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">dev</span><span class="p">)]</span>
+
+<span class="n">alpha_best</span><span class="p">,</span> <span class="n">omega_best</span><span class="p">,</span> <span class="n">holt_best</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(0.33, 0.675, (0.31999999999999995, 0.0))
+</pre></div>
+</div>
+</div>
+</div>
+<p>The best value of <span class="math notranslate nohighlight">\(\alpha\)</span> for exponential smoothing is 0.33, and the best value of <span class="math notranslate nohighlight">\(\omega\)</span> is 0.675, which corresponds to almost the same weight, <span class="math notranslate nohighlight">\(1 - \omega = 0.325\)</span>. For Holt’s method, the best trend parameter is 0: the trend doesn’t improve the forecasts, so the best version of Holt’s method is simple exponential smoothing.</p>
+<p>The best value of <span class="math notranslate nohighlight">\(\omega\)</span> by this criterion, 0.675, is lower than the most likely value for the example series, 0.79. I use the same criterion for all methods, including exponential smoothing, which has no likelihood. And the best value of <span class="math notranslate nohighlight">\(\omega\)</span> varies from one series to another, depending on how often the rate changes – which is another sign that one fixed weight doesn’t fit this kind of data.</p>
+<p>The grid filter is slower, so I’ll try a smaller set of values. I’ll fix <span class="math notranslate nohighlight">\(\tau\)</span> at 0.03; in a larger search, other values made little difference, and the best values of the switching probabilities were in the interior of a wider range.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
+
+<span class="n">grid_params</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">itertools</span><span class="o">.</span><span class="n">product</span><span class="p">([</span><span class="mf">0.03</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.04</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">]))</span>
+<span class="n">dev</span> <span class="o">=</span> <span class="p">[</span><span class="n">deviance</span><span class="p">(</span><span class="n">x_train</span><span class="p">,</span> <span class="n">grid_filter</span><span class="p">(</span><span class="n">x_train</span><span class="p">,</span> <span class="o">*</span><span class="n">p</span><span class="p">)[</span><span class="s2">"forecast"</span><span class="p">])</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">grid_params</span><span class="p">]</span>
+<span class="n">grid_best</span> <span class="o">=</span> <span class="n">grid_params</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">dev</span><span class="p">)]</span>
+<span class="n">grid_best</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(0.03, 0.02, 0.05)
+</pre></div>
+</div>
+</div>
+</div>
+<p>The best values are <span class="math notranslate nohighlight">\(p_{sd} = 0.02\)</span> and <span class="math notranslate nohighlight">\(p_{ds} = 0.05\)</span>. Those are about what we would expect: in the simulation, steady stretches last 70 periods on average and drifts last 20, which correspond to switching probabilities of 0.014 and 0.05.</p>
+<p>Now let’s see what the grid filter does with the example series.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">grid0</span> <span class="o">=</span> <span class="n">grid_filter</span><span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="o">*</span><span class="n">grid_best</span><span class="p">)</span>
+<span class="n">disc0</span> <span class="o">=</span> <span class="n">discount_filter</span><span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="n">omega_best</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
+<span class="n">plot_truth</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">periods</span><span class="p">,</span> <span class="n">grid0</span><span class="p">[</span><span class="s2">"est"</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C3"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"grid filter"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">fill_between</span><span class="p">(</span><span class="n">periods</span><span class="p">,</span> <span class="n">grid0</span><span class="p">[</span><span class="s2">"lo"</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">grid0</span><span class="p">[</span><span class="s2">"hi"</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C3"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">periods</span><span class="p">,</span> <span class="n">disc0</span><span class="p">[</span><span class="s2">"est"</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C2"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.6</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"discount filter"</span><span class="p">)</span>
+<span class="n">decorate</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Period"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Count"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/fc02e830e754f7ae5743859b6a33f7e4cc343b3860b3b5fced4fff1e1a67278c.png" src="_images/fc02e830e754f7ae5743859b6a33f7e4cc343b3860b3b5fced4fff1e1a67278c.png" />
+</div>
+</div>
+<p>During the steady stretches, the estimates from the grid filter are much smoother than the estimates from the discount filter (which are nearly the same as exponential smoothing). During drifts, they are about as quick to respond. The shaded region shows the 90% credible interval from the grid filter.</p>
+<p>The following figure shows why. The top panel shows the smoothing weight for each filter – for the grid filter, the measured change in the estimate per unit change in the count. The bottom panel shows the posterior probability that the rate is drifting, according to the grid filter.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mf">4.5</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">sca</span><span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">shade_drift</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">periods</span><span class="p">,</span> <span class="n">grid0</span><span class="p">[</span><span class="s2">"weight"</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C3"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"grid filter"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">periods</span><span class="p">,</span> <span class="n">disc0</span><span class="p">[</span><span class="s2">"weight"</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C2"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"discount filter"</span><span class="p">)</span>
+<span class="n">decorate</span><span class="p">(</span><span class="n">ylabel</span><span class="o">=</span><span class="s2">"Smoothing weight"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">])</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">sca</span><span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">shade_drift</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">periods</span><span class="p">,</span> <span class="n">grid0</span><span class="p">[</span><span class="s2">"p_drift"</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C3"</span><span class="p">)</span>
+<span class="n">decorate</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Period"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"P(drifting)"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/05a6f17fd764d3f26db8562561035008a56487861b3bc3673bffece6cda1e542.png" src="_images/05a6f17fd764d3f26db8562561035008a56487861b3bc3673bffece6cda1e542.png" />
+</div>
+</div>
+<p>The weight from the discount filter settles at 0.325 and stays there. The weight from the grid filter is below 0.1 during most of each steady stretch, so each new count moves the estimate less, and it jumps to 0.4 or 0.5 when a drift starts, because the filter sees counts that are inconsistent with a steady rate. That’s the adaptive smoothing parameter OP was looking for, and it comes from the model, not from a prior on <span class="math notranslate nohighlight">\(\beta\)</span>.</p>
+<p>It’s not perfect. It takes a few periods to recognize that a drift has started, so the estimates lag a little at the beginning of each drift. And there are a few false alarms, like the ones near periods 30 and 340, where a run of high or low counts makes a drift look likely for a few periods. During a false alarm the weight briefly rises to 0.5 or more, so for a few periods the estimates are noisier than exponential smoothing.</p>
+</section>
+<section id="comparison">
+<h2>Comparison<a class="headerlink" href="#comparison" title="Link to this heading">#</a></h2>
+<p>Now let’s compare the methods on the 100 test series. I’ll measure the error of each estimate on a log scale, so that a 5% error counts the same whether the rate is 50 or 250, and compute the root mean squared error separately for steady and drift periods. The steady stretches right after drifts count as steady, so a method that overshoots at the end of a drift is penalized.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">log_rmse</span><span class="p">(</span><span class="n">est</span><span class="p">,</span> <span class="n">lam</span><span class="o">=</span><span class="n">lam_test</span><span class="p">,</span> <span class="n">drifting</span><span class="o">=</span><span class="n">drift_test</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""RMSE of log(est) - log(lam), for steady and drift periods."""</span>
+    <span class="n">err</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">est</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">lam</span><span class="p">))[:,</span> <span class="n">BURN</span><span class="p">:]</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">drifting</span><span class="p">[:,</span> <span class="n">BURN</span><span class="p">:]</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">err</span><span class="p">[</span><span class="o">~</span><span class="n">d</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)),</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">err</span><span class="p">[</span><span class="n">d</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">coverage</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">lam</span><span class="o">=</span><span class="n">lam_test</span><span class="p">,</span> <span class="n">drifting</span><span class="o">=</span><span class="n">drift_test</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Fraction of 90% credible intervals that contain the true rate, for steady and drift periods."""</span>
+    <span class="n">inside</span> <span class="o">=</span> <span class="p">((</span><span class="n">out</span><span class="p">[</span><span class="s2">"lo"</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">lam</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">lam</span> <span class="o">&lt;=</span> <span class="n">out</span><span class="p">[</span><span class="s2">"hi"</span><span class="p">]))[:,</span> <span class="n">BURN</span><span class="p">:]</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">drifting</span><span class="p">[:,</span> <span class="n">BURN</span><span class="p">:]</span>
+    <span class="k">return</span> <span class="n">inside</span><span class="p">[</span><span class="o">~</span><span class="n">d</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">inside</span><span class="p">[</span><span class="n">d</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">disc_test</span> <span class="o">=</span> <span class="n">discount_filter</span><span class="p">(</span><span class="n">x_test</span><span class="p">,</span> <span class="n">omega_best</span><span class="p">)</span>
+<span class="n">grid_test</span> <span class="o">=</span> <span class="n">grid_filter</span><span class="p">(</span><span class="n">x_test</span><span class="p">,</span> <span class="o">*</span><span class="n">grid_best</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">results</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"exponential smoothing"</span><span class="p">:</span> <span class="n">log_rmse</span><span class="p">(</span><span class="n">exp_smooth</span><span class="p">(</span><span class="n">x_test</span><span class="p">,</span> <span class="n">alpha_best</span><span class="p">)[</span><span class="mi">0</span><span class="p">]),</span>
+        <span class="s2">"Holt"</span><span class="p">:</span> <span class="n">log_rmse</span><span class="p">(</span><span class="n">holt</span><span class="p">(</span><span class="n">x_test</span><span class="p">,</span> <span class="o">*</span><span class="n">holt_best</span><span class="p">)[</span><span class="mi">0</span><span class="p">]),</span>
+        <span class="s2">"discount filter"</span><span class="p">:</span> <span class="n">log_rmse</span><span class="p">(</span><span class="n">disc_test</span><span class="p">[</span><span class="s2">"est"</span><span class="p">]),</span>
+        <span class="s2">"grid filter"</span><span class="p">:</span> <span class="n">log_rmse</span><span class="p">(</span><span class="n">grid_test</span><span class="p">[</span><span class="s2">"est"</span><span class="p">]),</span>
+    <span class="p">},</span>
+    <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"steady"</span><span class="p">,</span> <span class="s2">"drift"</span><span class="p">],</span>
+<span class="p">)</span><span class="o">.</span><span class="n">T</span>
+<span class="n">results</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>steady</th>
+      <th>drift</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>exponential smoothing</th>
+      <td>0.046</td>
+      <td>0.065</td>
+    </tr>
+    <tr>
+      <th>Holt</th>
+      <td>0.045</td>
+      <td>0.066</td>
+    </tr>
+    <tr>
+      <th>discount filter</th>
+      <td>0.045</td>
+      <td>0.066</td>
+    </tr>
+    <tr>
+      <th>grid filter</th>
+      <td>0.029</td>
+      <td>0.065</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The first three are nearly identical, as we expect, since they are all doing exponential smoothing with about the same weight. In drift periods, the grid filter is about as good as the others; in steady periods, its errors are about 35% smaller.</p>
+<p>That comparison uses the parameters chosen with the training data. To see the whole tradeoff, let’s run exponential smoothing and Holt’s method with every combination of parameters on the test series, and plot the error in steady periods against the error in drift periods. This gives them every advantage, since we’re choosing the best settings with the data we use to evaluate them. For reference, I’ll also compute the error of an estimator we can’t actually use: an oracle that knows when each steady stretch began, and estimates the rate by averaging the counts since then. It’s not a strict lower bound, since a filter can also use counts from the end of the previous drift, but it’s a hard benchmark, because it uses information no real filter has.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">pareto</span><span class="p">(</span><span class="n">points</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The points that aren't beaten on both coordinates by any other point, sorted."""</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">points</span><span class="p">)</span>
+    <span class="n">keep</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">points</span><span class="p">:</span>
+        <span class="n">dominated</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">points</span> <span class="o">&lt;=</span> <span class="n">p</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">points</span> <span class="o">&lt;</span> <span class="n">p</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">dominated</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="n">keep</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">p</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">keep</span><span class="p">))</span>
+
+
+<span class="n">es_points</span> <span class="o">=</span> <span class="n">pareto</span><span class="p">([</span><span class="n">log_rmse</span><span class="p">(</span><span class="n">exp_smooth</span><span class="p">(</span><span class="n">x_test</span><span class="p">,</span> <span class="n">a</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">alphas</span><span class="p">])</span>
+<span class="n">holt_points</span> <span class="o">=</span> <span class="n">pareto</span><span class="p">([</span><span class="n">log_rmse</span><span class="p">(</span><span class="n">holt</span><span class="p">(</span><span class="n">x_test</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">tr</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">tr</span> <span class="ow">in</span> <span class="n">holt_params</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">oracle_steady_rmse</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">x_test</span><span class="p">,</span> <span class="n">lam</span><span class="o">=</span><span class="n">lam_test</span><span class="p">,</span> <span class="n">drifting</span><span class="o">=</span><span class="n">drift_test</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Error in steady periods of the mean of the counts since the steady stretch began."""</span>
+    <span class="n">errors</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">xi</span><span class="p">,</span> <span class="n">lami</span><span class="p">,</span> <span class="n">di</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">lam</span><span class="p">,</span> <span class="n">drifting</span><span class="p">):</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">T</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">di</span><span class="p">[</span><span class="n">t</span><span class="p">]:</span>
+                <span class="n">start</span> <span class="o">=</span> <span class="n">t</span> <span class="o">+</span> <span class="mi">1</span>
+            <span class="k">elif</span> <span class="n">t</span> <span class="o">&gt;=</span> <span class="n">BURN</span><span class="p">:</span>
+                <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">xi</span><span class="p">[</span><span class="n">start</span> <span class="p">:</span> <span class="n">t</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">lami</span><span class="p">[</span><span class="n">t</span><span class="p">]))</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">square</span><span class="p">(</span><span class="n">errors</span><span class="p">)))</span>
+
+
+<span class="n">oracle</span> <span class="o">=</span> <span class="n">oracle_steady_rmse</span><span class="p">()</span>
+<span class="n">oracle</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>0.025623249064315356
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mf">4.5</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="o">*</span><span class="n">es_points</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C0"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"exponential smoothing, all α"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="o">*</span><span class="n">holt_points</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C1"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Holt, all settings"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">oracle</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.5"</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">":"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"oracle, steady periods"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="o">*</span><span class="n">results</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s2">"exponential smoothing"</span><span class="p">],</span> <span class="s2">"o"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C0"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"exponential smoothing, tuned"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="o">*</span><span class="n">results</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s2">"discount filter"</span><span class="p">],</span> <span class="s2">"^"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C2"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"discount filter, tuned"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="o">*</span><span class="n">results</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s2">"grid filter"</span><span class="p">],</span> <span class="s2">"*"</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">14</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"C3"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"grid filter, tuned"</span><span class="p">)</span>
+<span class="n">decorate</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"RMSE of log rate, steady periods"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"RMSE of log rate, drift periods"</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"upper left"</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">1.02</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/d41a79cbf6d163a0b1fa47c7125a1e1c517db25703aa74273214b083a1412b02.png" src="_images/d41a79cbf6d163a0b1fa47c7125a1e1c517db25703aa74273214b083a1412b02.png" />
+</div>
+</div>
+<p>The curves show the tradeoff OP described: with exponential smoothing or Holt’s method, we can reduce the error in steady periods only by increasing the error during drifts. The grid filter is well to the left of the curves. At the same error in drift periods, its error in steady periods is much smaller than what any setting of exponential smoothing can achieve, and not much more than the oracle’s.</p>
+<p>Holt’s method can do better than exponential smoothing during drifts: the lower end of its curve gets down to about 0.055. But it does that only with larger errors in steady periods, about 0.052. By the one-step deviance, that trade isn’t worth making, which is why the tuned trend parameter is 0.</p>
+<p>Finally, let’s see whether the credible intervals are right.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">"discount filter"</span><span class="p">:</span> <span class="n">coverage</span><span class="p">(</span><span class="n">disc_test</span><span class="p">),</span> <span class="s2">"grid filter"</span><span class="p">:</span> <span class="n">coverage</span><span class="p">(</span><span class="n">grid_test</span><span class="p">)},</span>
+    <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"steady"</span><span class="p">,</span> <span class="s2">"drift"</span><span class="p">],</span>
+<span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>steady</th>
+      <th>drift</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>discount filter</th>
+      <td>0.96</td>
+      <td>0.83</td>
+    </tr>
+    <tr>
+      <th>grid filter</th>
+      <td>0.96</td>
+      <td>0.78</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>In steady periods, the 90% intervals contain the true rate about 96% of the time, so they are a little too wide. During drifts they contain it only 83% (discount filter) and 78% (grid filter) of the time, so they are too narrow: both filters lag during drifts, so their intervals are centered on a level the rate has already left.</p>
+</section>
+<section id="discussion">
+<h2>Discussion<a class="headerlink" href="#discussion" title="Link to this heading">#</a></h2>
+<p>To answer OP’s questions:</p>
+<p>The hyperparameter <span class="math notranslate nohighlight">\(\beta\)</span> is the prior’s effective sample size: with the prior mean set to the previous estimate, it says how many observations’ worth of information we carry forward, and the smoothing weight is <span class="math notranslate nohighlight">\(1 / (\beta + 1)\)</span>. So choosing the smoothing parameter is the same as deciding how sure we are about the rate before we see the next count, which depends on how much it might have changed.</p>
+<p>With a single gamma distribution, the weight can’t respond to the data. The discount filter carries the posterior forward, and we can learn the best value of <span class="math notranslate nohighlight">\(\omega\)</span> from the data, but the weight follows a fixed schedule and converges to <span class="math notranslate nohighlight">\(1 - \omega\)</span>, so it is exponential smoothing again.</p>
+<p>A weight that responds to the data needs a model where the amount of change is uncertain, so the posterior is a mixture: probably steady, possibly drifting. Then a surprising count moves probability toward the drift state, which increases the weight, and a run of unsurprising counts moves it back. The grid filter here does that. In the simulation, it beats the tradeoff: it is almost as precise as an oracle when the rate is steady and as responsive as tuned exponential smoothing when it drifts.</p>
+<p>OP asked for an analytic approach. The grid filter isn’t analytic, but it is exact up to the resolution of the grid, and fast enough for one series. There are two analytic alternatives:</p>
+<ul class="simple">
+<li><p>Bayesian online changepoint detection (<a class="reference external" href="https://doi.org/10.48550/arXiv.0710.3742">Adams and MacKay, 2007</a>) assumes the rate is constant between changepoints. With the Poisson-gamma pair, it is exact and analytic: it keeps a posterior distribution over the time since the last change, and for each possible time, a gamma posterior computed from the counts since then. Since <span class="math notranslate nohighlight">\(\beta\)</span> is the number of counts in that gamma posterior, the distribution of time since the last change is a distribution over <span class="math notranslate nohighlight">\(\beta\)</span>, updated after each period – which is what OP asked for. The exact version keeps one gamma distribution for each possible time since the last change, so the cost grows with the length of the series unless unlikely ones are pruned. It is well suited to abrupt changes; it treats a gradual drift as a series of small changes, so it may lag.</p></li>
+<li><p>Running several discount filters with different values of <span class="math notranslate nohighlight">\(\omega\)</span> and averaging their estimates, weighted by how well each has predicted the recent counts Each step is analytic. <a class="reference external" href="https://doi.org/10.1007/b98971">West and Harrison (1997)</a> call these multi-process models; <a class="reference external" href="https://doi.org/10.1198/TECH.2009.08104">Raftery, Kárný and Ettler (2010)</a> call the approach dynamic model averaging.</p></li>
+</ul>
+<p>A few other things to consider:</p>
+<ul class="simple">
+<li><p>The trend. Holt’s method can track a drift because it has a trend term. In this simulation, the trend reduced the errors during drifts, but it increased them more in steady periods, so the forecast error was smallest with no trend at all. The grid filter has a trend too, in the drift state, but it can turn it off when the rate is steady.</p></li>
+<li><p>How much there is to gain depends on how noisy the counts are. With counts around 100, a drift of 30% stands out from the noise within a few periods. With counts around 20, the noise hides the drifts longer; I tried that version of the simulation, and exponential smoothing was closer to the best possible estimates, so there was less to gain from adapting.</p></li>
+<li><p>How closely the model matches the process. The grid filter’s model – steady stretches and drifts that start and stop at random – is close to the way I generated the data, and exponential smoothing has no such advantage. So I tried two other simulations, with 40 series each, keeping the parameters of the grid filter as tuned. When the changes were abrupt, with drifts of 1 or 2 periods, the grid filter’s error in steady periods was 0.042, compared with 0.058 for exponential smoothing with <span class="math notranslate nohighlight">\(\alpha = 0.33\)</span>; during the changes, both had errors around 0.3. When the drifts were slow, lasting 40 to 80 periods, the advantage was smaller: the grid filter’s errors were 0.030 in steady periods and 0.052 during drifts, compared with 0.035 and 0.050 for exponential smoothing with <span class="math notranslate nohighlight">\(\alpha = 0.2\)</span>. With <span class="math notranslate nohighlight">\(\alpha = 0.1\)</span>, exponential smoothing matched the grid filter in steady periods, but its error during drifts was 0.073. A slow drift is harder to tell apart from a steady rate, so there is less for the filter to work with.</p></li>
+<li><p>Overdispersion. If the counts vary more than a Poisson distribution predicts, even when the rate is steady, every filter here will mistake noise for change. Replacing the Poisson likelihood with a negative binomial, with a dispersion parameter estimated from the data, would address that.</p></li>
+<li><p>If the estimates don’t have to be made in real time, using the counts after each period as well as before – smoothing rather than filtering – gives better estimates of past rates, especially around the beginning and end of each drift.</p></li>
+</ul>
+<p><em>A note on the discount filter: it works well as a filter, but as a model of how rates change it has a strange property – the rates it generates converge to 0 (<a class="reference external" href="https://doi.org/10.1111/1467-9868.00086">Grunwald, Hamza and Hyndman, 1997</a>). That’s one more reason to think of it as a way to compute a weighted average, rather than as a description of the process.</em></p>
+<p><em>A note on AI use: This notebook was developed primarily by Claude Code, with guidance and revisions by Allen Downey.</em></p>
+<p><a class="reference external" href="https://allendowney.github.io/DataQnA/index.html"><em>Data Q&amp;A: Answering the real questions with Python</em></a></p>
+<p>Copyright 2026 <a class="reference external" href="https://allendowney.com">Allen B. Downey</a></p>
+<p>License: <a class="reference external" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International</a></p>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./."
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="resample_logit.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Resampling and Logistic Regression</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="test_percentile.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Testing percentiles</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-simulation">The simulation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exponential-smoothing-and-the-tradeoff">Exponential smoothing and the tradeoff</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-conjugate-update">The conjugate update</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-filter-that-adapts">A filter that adapts</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choosing-the-parameters">Choosing the parameters</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#comparison">Comparison</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#discussion">Discussion</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Allen B. Downey
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2023.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+<div class="extra_footer">
+  <script>new Image().src="https://greenteapress.com/gh.gif?u="+encodeURIComponent(location.href)+"&r="+encodeURIComponent(document.referrer)</script>
+
+</div>
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
