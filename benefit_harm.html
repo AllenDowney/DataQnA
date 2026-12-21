@@ -1,0 +1,1230 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="When a treatment helps one outcome and harms another: the posterior probability of a region of net benefit, the acceptability curve, and how both relate to expected utility." name="description" />
+<meta property="og:title" content="Regions of Benefit and Harm" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://allendowney.github.io/DataQnA/benefit_harm.html" />
+<meta property="og:site_name" content="Data Q&A" />
+<meta property="og:description" content="When a treatment helps one outcome and harms another: the posterior probability of a region of net benefit, the acceptability curve, and how both relate to expected utility." />
+<meta property="og:image:width" content="1146" />
+<meta property="og:image:height" content="600" />
+<meta property="og:image" content="https://allendowney.github.io/DataQnA/_images/social_previews/summary_benefit_harm_ca267985.png" />
+<meta property="og:image:alt" content="When a new treatment works better than the old one but also causes more harm, we have to decide whether the benefit is worth the harm. Testing the two outcomes separately doesn’t answer that questi..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Regions of Benefit and Harm &#8212; Data Q&amp;A</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=13237357" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js?v=4a39c7ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'benefit_harm';</script>
+    <link rel="canonical" href="https://allendowney.github.io/DataQnA/benefit_harm.html" />
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="What does “strength” mean?" href="corr_trend.html" />
+    <link rel="prev" title="Up or Down? Three Experiments, One Question" href="dual_choice.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Data Q&A</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="index.html">
+                    Data Q&A: Answering the Real Questions with Python
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Probability and distributions</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="pmf_and_pdf.html">PMFs and PDFs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="likelihood.html">Density and Likelihood</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gambler.html">Gamblers and Large Numbers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hazard.html">Hazard and Survival</a></li>
+<li class="toctree-l1"><a class="reference internal" href="poisson_process.html">Poisson Processes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="poisson_umm.html">Do People Um at Random?</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Summarizing data</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="standard_dev.html">Which Standard Deviation?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="count_data.html">Standard deviation of a count variable</a></li>
+<li class="toctree-l1"><a class="reference internal" href="percentile_rank.html">What is a Percentile Rank?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="likert_mean.html">Likert scale analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="combine_risk.html">Combining Risks</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Estimation and uncertainty</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="confidence.html">What does a confidence interval mean?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="proportions.html">Bootstrapping a Proportion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="harmonic.html">Bootstrapping the harmonic mean</a></li>
+<li class="toctree-l1"><a class="reference internal" href="low_percentile.html">Bootstrapping percentiles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gauss_bayes.html">Estimation with Small Samples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="resample_logit.html">Resampling and Logistic Regression</a></li>
+<li class="toctree-l1"><a class="reference internal" href="poisson_drift.html">Smoothing That Adapts</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Testing, sample size, and experiments</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="test_percentile.html">Testing percentiles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="diff_slope.html">Testing a Difference in Slopes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bernoulli.html">Bernoulli’s Sample Size</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sample_size.html">Sample Size Selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dual_choice.html">Up or Down? Three Experiments, One Question</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Regions of Benefit and Harm</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Regression and models</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="corr_trend.html">What does “strength” mean?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="good_model.html">How Good is This Model?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="log_heterosked.html">Logarithms and heteroskedasticity</a></li>
+<li class="toctree-l1"><a class="reference internal" href="standardize.html">Standardization and Normalization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="unlabeled_litters.html">Time to a Milestone When You Can’t Tell the Subjects Apart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="immortal_time.html">Immortal Time: Complications, Survival, and Multistate Models</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+<a href="https://github.com/AllenDowney/DataQnA" target="_blank"
+   class="btn btn-sm btn-source-repository-button"
+   title="Source repository"
+   data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+
+</a>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/benefit_harm.ipynb" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Regions of Benefit and Harm</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-data">The data</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-model">The model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-benefit-harm-plane">The benefit-harm plane</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#regions">Regions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-acceptability-curve">The acceptability curve</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#probability-or-expected-utility">Probability or expected utility?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#checking-the-assumptions">Checking the assumptions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#discussion">Discussion</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="regions-of-benefit-and-harm">
+<h1>Regions of Benefit and Harm<a class="headerlink" href="#regions-of-benefit-and-harm" title="Link to this heading">#</a></h1>
+<p>When a new treatment works better than the old one but also causes more harm, we have to decide whether the benefit is worth the harm. Testing the two outcomes separately doesn’t answer that question: it gives one answer about benefit and another about harm. If we estimate the two effects jointly, we can compute the probability that the pair of effects falls in a region where the benefit outweighs the harm – for example, the region where each additional harm is offset by at least one additional benefit.</p>
+<p>That’s my summary of this <a class="reference external" href="https://stats.stackexchange.com/questions/680020">question from Cross Validated</a>, the statistics Q&amp;A site:</p>
+<blockquote>
+<div><p>I am looking for examples of Bayesian analyses (ideally RCTs) where two outcomes are evaluated jointly (<span class="math notranslate nohighlight">\(\theta_1\)</span> effect on <span class="math notranslate nohighlight">\(X_1\)</span> and <span class="math notranslate nohighlight">\(\theta_2\)</span> effect on <span class="math notranslate nohighlight">\(X_2\)</span>) and some region of harm or region of benefit is defined. Ideally not separately but in a 2-dimensional way […] where a larger positive effect on one outcome can be balanced with a lower one on the other outcome.</p>
+<p>To clarify, a concrete example: <span class="math notranslate nohighlight">\(\theta_1\)</span> is the difference in proportion of toxicities between two treatments. <span class="math notranslate nohighlight">\(\theta_2\)</span> is the difference in proportion of some type of response. Now we might accept somewhat higher toxicity (<span class="math notranslate nohighlight">\(\theta_1&gt;0\)</span>) if it also comes with better efficacy (<span class="math notranslate nohighlight">\(\theta_2&gt;0\)</span>). E.g. if for each additional positive response, we would also allow an additional toxicity-event, we would evaluate something like <span class="math notranslate nohighlight">\(P(\theta_2 - \theta_1 &gt; 0)\)</span>.</p>
+<p>[…] I do understand the basic thinking behind this and how a joint Bayesian analysis on <span class="math notranslate nohighlight">\(X_1\)</span> and <span class="math notranslate nohighlight">\(X_2\)</span> allows the evaluation of e.g. a posterior probability <span class="math notranslate nohighlight">\(P(\theta_1 + \theta_2 &gt; 0)\)</span>, but I need some firmer theoretical guidance on such joint analyses and some examples in later stage RCTs.</p>
+</div></blockquote>
+<p>OP asked for published examples and theory, and I’ll provide some in the discussion at the end. But it’s also useful to work through an example, so in this notebook I’ll:</p>
+<ol class="arabic simple">
+<li><p>Use data from a published randomized trial, where the treatment improved one outcome and worsened another.</p></li>
+<li><p>Compute the posterior distribution of the two treatment effects, and the probability of several regions, including OP’s.</p></li>
+<li><p>Show how the probability of net benefit depends on the weight we give the harm, and how this analysis relates to choosing the treatment with the highest expected utility.</p></li>
+</ol>
+<p>The example comes from <a class="reference external" href="https://doi.org/10.1186/1471-2288-6-48">Shaffer and Watterberg (2006)</a>, which does almost exactly what OP describes. They report a 72% probability of net benefit if one additional harm is offset by one additional benefit. I’ll get about the same number with an exact posterior distribution, and their normal approximation turns out to be good for this region, but not as good for regions defined by the harm alone.</p>
+<p><a class="reference external" href="https://colab.research.google.com/github/AllenDowney/DataQnA/blob/main/nb/benefit_harm.ipynb">Click here to run this notebook on Colab</a>.</p>
+<p>I’ll download a utilities module with some of my frequently-used functions, and then import the libraries we’ll need.</p>
+<div class="cell tag_remove-print tag_hide-cell docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell content</p>
+<p class="expanded admonition-title">Hide code cell content</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">os.path</span><span class="w"> </span><span class="kn">import</span> <span class="n">basename</span><span class="p">,</span> <span class="n">exists</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">download</span><span class="p">(</span><span class="n">url</span><span class="p">):</span>
+    <span class="n">filename</span> <span class="o">=</span> <span class="n">basename</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">exists</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">urllib.request</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlretrieve</span>
+
+        <span class="n">local</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">urlretrieve</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Downloaded "</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">local</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">filename</span>
+
+<span class="n">download</span><span class="p">(</span><span class="s1">'https://github.com/AllenDowney/DataQnA/raw/main/nb/utils.py'</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+</details>
+</div>
+<div class="cell tag_remove-print tag_hide-cell docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell content</p>
+<p class="expanded admonition-title">Hide code cell content</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">legacy</span><span class="o">=</span><span class="s1">'1.25'</span><span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">decorate</span>
+</pre></div>
+</div>
+</div>
+</details>
+</div>
+<section id="the-data">
+<h2>The data<a class="headerlink" href="#the-data" title="Link to this heading">#</a></h2>
+<p>The PROPHET study was a multicenter randomized trial that compared low-dose hydrocortisone with placebo in extremely low birth weight infants, to prevent chronic lung disease (<a class="reference external" href="https://doi.org/10.1542/peds.2004-1159">Watterberg et al. 2004</a>).
+The benefit outcome was survival without supplemental oxygen at 36 weeks postmenstrual age.
+Enrollment stopped at 360 infants because of an increase in spontaneous gastrointestinal (GI) perforation with hydrocortisone.</p>
+<p>Shaffer and Watterberg analyze the subgroup of infants exposed to chorioamnionitis, which the trial identified in advance as a subgroup of interest, where the benefit was larger.
+Their Table 1 reports the number of infants in each group who survived without supplemental oxygen, the number who had a GI perforation, and the number who had both.
+From those numbers, we can sort each infant into one of four outcomes.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">outcomes</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'benefit only'</span><span class="p">,</span> <span class="s1">'harm only'</span><span class="p">,</span> <span class="s1">'both'</span><span class="p">,</span> <span class="s1">'neither'</span><span class="p">]</span>
+
+<span class="n">counts</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+    <span class="p">[[</span><span class="mi">18</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">57</span><span class="p">],</span> <span class="p">[</span><span class="mi">25</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">40</span><span class="p">]],</span>
+    <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s1">'placebo'</span><span class="p">,</span> <span class="s1">'hydrocortisone'</span><span class="p">],</span>
+    <span class="n">columns</span><span class="o">=</span><span class="n">outcomes</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">counts</span><span class="p">[</span><span class="s1">'total'</span><span class="p">]</span> <span class="o">=</span> <span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">counts</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>benefit only</th>
+      <th>harm only</th>
+      <th>both</th>
+      <th>neither</th>
+      <th>total</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>placebo</th>
+      <td>18</td>
+      <td>1</td>
+      <td>0</td>
+      <td>57</td>
+      <td>76</td>
+    </tr>
+    <tr>
+      <th>hydrocortisone</th>
+      <td>25</td>
+      <td>5</td>
+      <td>3</td>
+      <td>40</td>
+      <td>73</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>In each group, the proportion with the benefit includes the “benefit only” and “both” outcomes, and the proportion with the harm includes “harm only” and “both”.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">summary</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s1">'benefit'</span><span class="p">:</span> <span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="s1">'benefit only'</span><span class="p">]</span> <span class="o">+</span> <span class="n">counts</span><span class="p">[</span><span class="s1">'both'</span><span class="p">])</span> <span class="o">/</span> <span class="n">counts</span><span class="p">[</span><span class="s1">'total'</span><span class="p">],</span>
+    <span class="s1">'harm'</span><span class="p">:</span> <span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="s1">'harm only'</span><span class="p">]</span> <span class="o">+</span> <span class="n">counts</span><span class="p">[</span><span class="s1">'both'</span><span class="p">])</span> <span class="o">/</span> <span class="n">counts</span><span class="p">[</span><span class="s1">'total'</span><span class="p">],</span>
+<span class="p">})</span>
+<span class="n">summary</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>benefit</th>
+      <th>harm</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>placebo</th>
+      <td>0.237</td>
+      <td>0.013</td>
+    </tr>
+    <tr>
+      <th>hydrocortisone</th>
+      <td>0.384</td>
+      <td>0.110</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>With hydrocortisone, 38% of infants survived without supplemental oxygen, compared with 24% with placebo.
+But 11% had a GI perforation, compared with 1%.
+So one outcome favors hydrocortisone and the other favors placebo, and to decide whether the treatment is better overall, we have to consider them together.</p>
+<p>These data are a small subgroup of a trial that was stopped early, so I’m using them to demonstrate the method, not to draw a clinical conclusion.</p>
+</section>
+<section id="the-model">
+<h2>The model<a class="headerlink" href="#the-model" title="Link to this heading">#</a></h2>
+<p>I’ll use <span class="math notranslate nohighlight">\(\theta_E\)</span> for the difference in the probability of benefit (hydrocortisone minus placebo) and <span class="math notranslate nohighlight">\(\theta_T\)</span> for the difference in the probability of harm.
+To estimate them jointly, I’ll model the four outcomes in each group: each infant has one of the four outcomes, with probabilities <span class="math notranslate nohighlight">\(\pi_1, \pi_2, \pi_3, \pi_4\)</span> that we want to estimate.
+With a Dirichlet prior on these probabilities, the posterior distribution is also Dirichlet, with parameters equal to the prior parameters plus the counts.</p>
+<p>Modeling the four outcomes, rather than the two proportions separately, keeps track of the infants who had both outcomes, so the model can capture any association between benefit and harm within an infant.
+And in the last section, we’ll see an example where the “both” outcome matters.</p>
+<p>For the prior, I’ll use a uniform Dirichlet distribution, with all parameters equal to 1.
+Shaffer and Watterberg’s analysis assumes a flat prior, so this choice makes it easier to compare our results with theirs.</p>
+<p>The following function draws a sample from the posterior distribution of the four probabilities in one group, and returns the probabilities of benefit and harm.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">sample_posterior</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Sample the probabilities of benefit and harm in one group."""</span>
+    <span class="n">pi</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">dirichlet</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">outcomes</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span> <span class="o">+</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+    <span class="n">p_benefit</span> <span class="o">=</span> <span class="n">pi</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">pi</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span>
+    <span class="n">p_harm</span> <span class="o">=</span> <span class="n">pi</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">pi</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">p_benefit</span><span class="p">,</span> <span class="n">p_harm</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Now we can draw a sample from each group and compute the differences.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">680020</span><span class="p">)</span>
+<span class="n">n</span> <span class="o">=</span> <span class="mi">100_000</span>
+
+<span class="n">p_P</span><span class="p">,</span> <span class="n">q_P</span> <span class="o">=</span> <span class="n">sample_posterior</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s1">'placebo'</span><span class="p">],</span> <span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+<span class="n">p_H</span><span class="p">,</span> <span class="n">q_H</span> <span class="o">=</span> <span class="n">sample_posterior</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s1">'hydrocortisone'</span><span class="p">],</span> <span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+
+<span class="n">theta_E</span> <span class="o">=</span> <span class="n">p_H</span> <span class="o">-</span> <span class="n">p_P</span>
+<span class="n">theta_T</span> <span class="o">=</span> <span class="n">q_H</span> <span class="o">-</span> <span class="n">q_P</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Here are the posterior means and 90% credible intervals for the two effects.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">summarize</span><span class="p">(</span><span class="n">sample</span><span class="p">):</span>
+    <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">sample</span><span class="p">,</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">95</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span><span class="s1">'mean'</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">sample</span><span class="p">),</span> <span class="s1">'5%'</span><span class="p">:</span> <span class="n">low</span><span class="p">,</span> <span class="s1">'95%'</span><span class="p">:</span> <span class="n">high</span><span class="p">})</span>
+
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s1">'theta_E (benefit)'</span><span class="p">:</span> <span class="n">summarize</span><span class="p">(</span><span class="n">theta_E</span><span class="p">),</span>
+    <span class="s1">'theta_T (harm)'</span><span class="p">:</span> <span class="n">summarize</span><span class="p">(</span><span class="n">theta_T</span><span class="p">),</span>
+<span class="p">})</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>mean</th>
+      <th>5%</th>
+      <th>95%</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>theta_E (benefit)</th>
+      <td>0.139</td>
+      <td>0.018</td>
+      <td>0.259</td>
+    </tr>
+    <tr>
+      <th>theta_T (harm)</th>
+      <td>0.092</td>
+      <td>0.024</td>
+      <td>0.167</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>Hydrocortisone probably increases the benefit by about 14 percentage points, but the credible interval is wide, from about 2 to 26.
+It increases the risk of GI perforation by about 9 percentage points, from about 2 to 17.</p>
+<p>The correlation between the two effects in the posterior distribution is close to zero, which means that the association between benefit and harm within an infant is weak in these data.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">np</span><span class="o">.</span><span class="n">corrcoef</span><span class="p">(</span><span class="n">theta_E</span><span class="p">,</span> <span class="n">theta_T</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>0.018
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="the-benefit-harm-plane">
+<h2>The benefit-harm plane<a class="headerlink" href="#the-benefit-harm-plane" title="Link to this heading">#</a></h2>
+<p>The following figure shows a random subset of the posterior sample, with the benefit difference on the horizontal axis and the harm difference on the vertical axis.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">plot_plane</span><span class="p">(</span><span class="n">theta_E</span><span class="p">,</span> <span class="n">theta_T</span><span class="p">,</span> <span class="n">n_points</span><span class="o">=</span><span class="mi">4000</span><span class="p">):</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">theta_E</span><span class="p">[:</span><span class="n">n_points</span><span class="p">],</span> <span class="n">theta_T</span><span class="p">[:</span><span class="n">n_points</span><span class="p">],</span> <span class="s1">'.'</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">'gray'</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">'gray'</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plot_plane</span><span class="p">(</span><span class="n">theta_E</span><span class="p">,</span> <span class="n">theta_T</span><span class="p">)</span>
+
+<span class="n">xs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">0.15</span><span class="p">,</span> <span class="mf">0.45</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">xs</span><span class="p">,</span> <span class="n">xs</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">'C1'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'w = 1'</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mf">0.10</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">'C2'</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s1">'--'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'region boundaries'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">([</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.10</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.10</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s1">'C2'</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s1">'--'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">([</span><span class="mf">0.20</span><span class="p">,</span> <span class="mf">0.20</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.10</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s1">'C2'</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s1">'--'</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">xlim</span><span class="p">(</span><span class="o">-</span><span class="mf">0.15</span><span class="p">,</span> <span class="mf">0.45</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylim</span><span class="p">(</span><span class="o">-</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">)</span>
+<span class="n">decorate</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s1">'Difference in benefit ($</span><span class="se">\\</span><span class="s1">theta_E$)'</span><span class="p">,</span>
+         <span class="n">ylabel</span><span class="o">=</span><span class="s1">'Difference in harm ($</span><span class="se">\\</span><span class="s1">theta_T$)'</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/8b15c317cd1ef1cc72068c07496649b0ad06fae85ce9d1ea8227291dd66b96eb.png" src="_images/8b15c317cd1ef1cc72068c07496649b0ad06fae85ce9d1ea8227291dd66b96eb.png" />
+</div>
+</div>
+<p>Almost all of the posterior distribution is in the upper right quadrant, where hydrocortisone is better and riskier, so to decide whether it’s better overall, we have to trade benefit against harm.
+The lines in the figure show two ways to do that, which are the subject of the next section.</p>
+</section>
+<section id="regions">
+<h2>Regions<a class="headerlink" href="#regions" title="Link to this heading">#</a></h2>
+<p>Shaffer and Watterberg use the dashed lines to divide the plane into four regions, which they describe as a hypothetical example:</p>
+<ul class="simple">
+<li><p>Appreciable risk: <span class="math notranslate nohighlight">\(\theta_T &gt; 0.10\)</span>.</p></li>
+<li><p>If the risk is acceptable (<span class="math notranslate nohighlight">\(\theta_T \le 0.10\)</span>), hydrocortisone is superior if <span class="math notranslate nohighlight">\(\theta_E &gt; 0.20\)</span>, there’s no conclusion if <span class="math notranslate nohighlight">\(0.10 \le \theta_E \le 0.20\)</span>, and there’s no appreciable benefit if <span class="math notranslate nohighlight">\(\theta_E &lt; 0.10\)</span>.</p></li>
+</ul>
+<p>These regions set separate thresholds for benefit and harm, so a large benefit can’t make up for a harm above the threshold.
+The following function computes the probability of each region from a sample.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">region_probs</span><span class="p">(</span><span class="n">theta_E</span><span class="p">,</span> <span class="n">theta_T</span><span class="p">):</span>
+    <span class="n">risk</span> <span class="o">=</span> <span class="n">theta_T</span> <span class="o">&gt;</span> <span class="mf">0.10</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span>
+        <span class="s1">'appreciable risk'</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">risk</span><span class="p">),</span>
+        <span class="s1">'superior'</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="o">~</span><span class="n">risk</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">theta_E</span> <span class="o">&gt;</span> <span class="mf">0.20</span><span class="p">)),</span>
+        <span class="s1">'no conclusion'</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="o">~</span><span class="n">risk</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">theta_E</span> <span class="o">&gt;=</span> <span class="mf">0.10</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">theta_E</span> <span class="o">&lt;=</span> <span class="mf">0.20</span><span class="p">)),</span>
+        <span class="s1">'no appreciable benefit'</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="o">~</span><span class="n">risk</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">theta_E</span> <span class="o">&lt;</span> <span class="mf">0.10</span><span class="p">)),</span>
+    <span class="p">})</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>To compare with their results, I’ll also implement their approximation: a bivariate normal distribution centered at the observed differences, with the variances and covariance from <a class="reference external" href="https://doi.org/10.1016/S0197-2456(96)00092-X">Willan, O’Brien and Cook (1997)</a> (the covariance depends on the proportion of infants with both outcomes in each group).</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">normal_approx</span><span class="p">(</span><span class="n">counts</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Mean and covariance matrix of (theta_E, theta_T), as in Shaffer and Watterberg."""</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="n">counts</span><span class="p">[</span><span class="s1">'total'</span><span class="p">]</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="s1">'benefit only'</span><span class="p">]</span> <span class="o">+</span> <span class="n">counts</span><span class="p">[</span><span class="s1">'both'</span><span class="p">])</span> <span class="o">/</span> <span class="n">total</span>
+    <span class="n">q</span> <span class="o">=</span> <span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="s1">'harm only'</span><span class="p">]</span> <span class="o">+</span> <span class="n">counts</span><span class="p">[</span><span class="s1">'both'</span><span class="p">])</span> <span class="o">/</span> <span class="n">total</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="n">counts</span><span class="p">[</span><span class="s1">'both'</span><span class="p">]</span> <span class="o">/</span> <span class="n">total</span>
+
+    <span class="n">mean</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">p</span><span class="p">[</span><span class="s1">'hydrocortisone'</span><span class="p">]</span> <span class="o">-</span> <span class="n">p</span><span class="p">[</span><span class="s1">'placebo'</span><span class="p">],</span>
+                     <span class="n">q</span><span class="p">[</span><span class="s1">'hydrocortisone'</span><span class="p">]</span> <span class="o">-</span> <span class="n">q</span><span class="p">[</span><span class="s1">'placebo'</span><span class="p">]])</span>
+    <span class="n">var_E</span> <span class="o">=</span> <span class="p">(</span><span class="n">p</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">)</span> <span class="o">/</span> <span class="n">total</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">var_T</span> <span class="o">=</span> <span class="p">(</span><span class="n">q</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">q</span><span class="p">)</span> <span class="o">/</span> <span class="n">total</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">cov</span> <span class="o">=</span> <span class="p">((</span><span class="n">b</span> <span class="o">-</span> <span class="n">p</span> <span class="o">*</span> <span class="n">q</span><span class="p">)</span> <span class="o">/</span> <span class="n">total</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">mean</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="n">var_E</span><span class="p">,</span> <span class="n">cov</span><span class="p">],</span> <span class="p">[</span><span class="n">cov</span><span class="p">,</span> <span class="n">var_T</span><span class="p">]])</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">mean</span><span class="p">,</span> <span class="n">cov</span> <span class="o">=</span> <span class="n">normal_approx</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span>
+<span class="n">normal_sample</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">multivariate_normal</span><span class="p">(</span><span class="n">mean</span><span class="p">,</span> <span class="n">cov</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Here are the region probabilities from the normal approximation, from the Dirichlet posterior, and as reported in the paper (their Table 2).</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">regions</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s1">'paper'</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.46</span><span class="p">,</span> <span class="mf">0.13</span><span class="p">,</span> <span class="mf">0.27</span><span class="p">,</span> <span class="mf">0.14</span><span class="p">],</span>
+    <span class="s1">'normal approx'</span><span class="p">:</span> <span class="n">region_probs</span><span class="p">(</span><span class="o">*</span><span class="n">normal_sample</span><span class="o">.</span><span class="n">T</span><span class="p">),</span>
+    <span class="s1">'Dirichlet'</span><span class="p">:</span> <span class="n">region_probs</span><span class="p">(</span><span class="n">theta_E</span><span class="p">,</span> <span class="n">theta_T</span><span class="p">),</span>
+<span class="p">})</span>
+<span class="n">regions</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>paper</th>
+      <th>normal approx</th>
+      <th>Dirichlet</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>appreciable risk</th>
+      <td>0.46</td>
+      <td>0.462</td>
+      <td>0.413</td>
+    </tr>
+    <tr>
+      <th>superior</th>
+      <td>0.13</td>
+      <td>0.131</td>
+      <td>0.118</td>
+    </tr>
+    <tr>
+      <th>no conclusion</th>
+      <td>0.27</td>
+      <td>0.267</td>
+      <td>0.294</td>
+    </tr>
+    <tr>
+      <th>no appreciable benefit</th>
+      <td>0.14</td>
+      <td>0.140</td>
+      <td>0.176</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The normal approximation reproduces the paper’s numbers, which confirms that I’ve implemented their method correctly.
+The Dirichlet posterior gives a lower probability of appreciable risk, 0.41 compared with 0.46.
+The difference comes from the harm outcome: with only 1 perforation in the placebo group and 8 in the hydrocortisone group, the posterior distribution of <span class="math notranslate nohighlight">\(\theta_T\)</span> is skewed, which the normal approximation doesn’t capture, and the uniform prior pulls the placebo rate up a little.</p>
+<p>Now let’s consider OP’s region, where a larger benefit can compensate for a larger harm.
+If one additional harm is offset by <span class="math notranslate nohighlight">\(w\)</span> additional benefits, the net benefit is <span class="math notranslate nohighlight">\(\theta_E - w \theta_T\)</span>, and the region of net benefit is where that’s positive.
+With <span class="math notranslate nohighlight">\(w = 1\)</span> – one GI perforation for each additional infant who survives without oxygen – this is OP’s <span class="math notranslate nohighlight">\(P(\theta_2 - \theta_1 &gt; 0)\)</span>, and the region is below the solid line in the figure.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">prob_net_benefit</span><span class="p">(</span><span class="n">theta_E</span><span class="p">,</span> <span class="n">theta_T</span><span class="p">,</span> <span class="n">w</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">theta_E</span> <span class="o">-</span> <span class="n">w</span> <span class="o">*</span> <span class="n">theta_T</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">prob_net_benefit</span><span class="p">(</span><span class="n">theta_E</span><span class="p">,</span> <span class="n">theta_T</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">prob_net_benefit</span><span class="p">(</span><span class="o">*</span><span class="n">normal_sample</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(0.71212, 0.72374)
+</pre></div>
+</div>
+</div>
+</div>
+<p>The Dirichlet posterior gives 0.71 and the normal approximation 0.72, which matches the paper.
+So for this region, the normal approximation is good. The net benefit is a linear combination of the two effects, so it is closer to normal than either effect, and the skew in <span class="math notranslate nohighlight">\(\theta_T\)</span> matters less.</p>
+</section>
+<section id="the-acceptability-curve">
+<h2>The acceptability curve<a class="headerlink" href="#the-acceptability-curve" title="Link to this heading">#</a></h2>
+<p>The weight <span class="math notranslate nohighlight">\(w\)</span> is a value judgment, not something we can estimate from the trial, and different people might choose different values.
+So rather than report the probability for one value of <span class="math notranslate nohighlight">\(w\)</span>, we can compute it for a range of values.
+For the normal approximation, the net benefit is normal, so we can compute the probability directly.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">norm</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">prob_net_benefit_normal</span><span class="p">(</span><span class="n">mean</span><span class="p">,</span> <span class="n">cov</span><span class="p">,</span> <span class="n">w</span><span class="p">):</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="n">w</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">norm</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">a</span> <span class="o">@</span> <span class="n">mean</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">a</span> <span class="o">@</span> <span class="n">cov</span> <span class="o">@</span> <span class="n">a</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">ws</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">201</span><span class="p">)</span>
+<span class="n">curve</span> <span class="o">=</span> <span class="p">[</span><span class="n">prob_net_benefit</span><span class="p">(</span><span class="n">theta_E</span><span class="p">,</span> <span class="n">theta_T</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">ws</span><span class="p">]</span>
+<span class="n">curve_normal</span> <span class="o">=</span> <span class="p">[</span><span class="n">prob_net_benefit_normal</span><span class="p">(</span><span class="n">mean</span><span class="p">,</span> <span class="n">cov</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">ws</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ws</span><span class="p">,</span> <span class="n">curve</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'Dirichlet posterior'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ws</span><span class="p">,</span> <span class="n">curve_normal</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s1">'--'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'Normal approximation'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">'gray'</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">decorate</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s1">'Benefits needed to offset one harm (w)'</span><span class="p">,</span>
+         <span class="n">ylabel</span><span class="o">=</span><span class="s1">'Probability of net benefit'</span><span class="p">,</span>
+         <span class="n">ylim</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/f0391ee01fe0d0fbfebc6fc47f721add5c9bb651fff7b4644e8666bc5c4c945e.png" src="_images/f0391ee01fe0d0fbfebc6fc47f721add5c9bb651fff7b4644e8666bc5c4c945e.png" />
+</div>
+</div>
+<p>At <span class="math notranslate nohighlight">\(w = 0\)</span>, the harm doesn’t count, so the curve starts at the probability that hydrocortisone increases the benefit.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">prob_net_benefit</span><span class="p">(</span><span class="n">theta_E</span><span class="p">,</span> <span class="n">theta_T</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>0.97007
+</pre></div>
+</div>
+</div>
+</div>
+<p>As <span class="math notranslate nohighlight">\(w\)</span> increases, the probability decreases, and it drops below 0.5 when <span class="math notranslate nohighlight">\(w\)</span> is about 1.5, as Shaffer and Watterberg found.
+The two curves are close everywhere.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">index</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">curve</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="n">ws</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>1.54
+</pre></div>
+</div>
+</div>
+</div>
+<p>In cost-effectiveness analysis, where the two dimensions are cost and health effect, this kind of curve is called a cost-effectiveness acceptability curve, introduced by <a class="reference external" href="https://doi.org/10.1002/hec.4730030505">van Hout et al. (1994)</a>.
+<a class="reference external" href="https://doi.org/10.1177/0272989X98018002S09">Stinnett and Mullahy (1998)</a> showed that it’s the probability that the “net health benefit” is positive – the same linear combination as OP’s – and recommended reporting results as a function of the weight, rather than putting a distribution on it, because the weight belongs to the decision maker, not the data.</p>
+</section>
+<section id="probability-or-expected-utility">
+<h2>Probability or expected utility?<a class="headerlink" href="#probability-or-expected-utility" title="Link to this heading">#</a></h2>
+<p>The probability of net benefit tells us how sure we can be that the treatment is better, for a given weight.
+But it doesn’t tell us how much better, and it isn’t the same as choosing the treatment with the highest expected utility, which is what Bayesian decision theory recommends.
+How are they related?</p>
+<p>Suppose we assign a utility to each of the four outcomes: 1 for benefit only, <span class="math notranslate nohighlight">\(-w\)</span> for harm only, <span class="math notranslate nohighlight">\(1 - w\)</span> for both, and 0 for neither.
+Then the utilities are additive – the value of having both outcomes is the sum of the values of each – and the expected utility per infant is <span class="math notranslate nohighlight">\(p - w q\)</span>, where <span class="math notranslate nohighlight">\(p\)</span> and <span class="math notranslate nohighlight">\(q\)</span> are the probabilities of benefit and harm.
+So the difference in expected utility between the treatments is <span class="math notranslate nohighlight">\(\theta_E - w \theta_T\)</span>, the same net benefit as before.</p>
+<p>In that case, OP’s region is exactly the set of parameters where hydrocortisone has the higher expected utility.
+To choose the treatment with the higher expected utility, we check whether the posterior mean of the net benefit is positive; the probability of the region tells us how confident we can be in that choice.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">net_benefit</span> <span class="o">=</span> <span class="n">theta_E</span> <span class="o">-</span> <span class="n">theta_T</span>
+<span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">net_benefit</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>0.04692410046679943
+</pre></div>
+</div>
+</div>
+</div>
+<p>With <span class="math notranslate nohighlight">\(w = 1\)</span>, the posterior mean is about 0.05: for every 100 infants treated, about 5 more survive without supplemental oxygen, after subtracting the additional perforations.
+And the probability that it is positive is 0.71.</p>
+<p>In this example, the posterior distribution of the net benefit is nearly symmetric, so its mean is positive when the probability is greater than 0.5, and the two criteria lead to the same decision.
+They differ if we require more certainty before adopting the treatment – for example, a probability of net benefit greater than 0.9.
+A rule like that is reasonable if switching treatments is costly or wrong decisions are worse in one direction than the other, but then those costs should be part of the utility function.</p>
+<p>What if the utilities are not additive?
+For example, suppose a GI perforation is less serious in an infant who survives without supplemental oxygen, so the utility of having both outcomes is <span class="math notranslate nohighlight">\(1 - w/2\)</span> rather than <span class="math notranslate nohighlight">\(1 - w\)</span>.
+Then the expected utility depends on the probability of having both outcomes, not just on <span class="math notranslate nohighlight">\(p\)</span> and <span class="math notranslate nohighlight">\(q\)</span>, so we can’t compute it from <span class="math notranslate nohighlight">\(\theta_E\)</span> and <span class="math notranslate nohighlight">\(\theta_T\)</span> alone.
+That’s one reason to model the four outcomes.</p>
+<p>The following function computes the difference in expected utility, given the utility of each outcome.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">expected_utility_diff</span><span class="p">(</span><span class="n">counts</span><span class="p">,</span> <span class="n">utility</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Posterior sample of the difference in expected utility."""</span>
+    <span class="n">eu</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'placebo'</span><span class="p">,</span> <span class="s1">'hydrocortisone'</span><span class="p">]:</span>
+        <span class="n">pi</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">dirichlet</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">group</span><span class="p">,</span> <span class="n">outcomes</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span> <span class="o">+</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+        <span class="n">eu</span><span class="p">[</span><span class="n">group</span><span class="p">]</span> <span class="o">=</span> <span class="n">pi</span> <span class="o">@</span> <span class="n">utility</span>
+    <span class="k">return</span> <span class="n">eu</span><span class="p">[</span><span class="s1">'hydrocortisone'</span><span class="p">]</span> <span class="o">-</span> <span class="n">eu</span><span class="p">[</span><span class="s1">'placebo'</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Now let’s compare additive and non-additive utilities over a range of weights, and find where the posterior mean of the utility difference crosses 0 – that is, the largest weight for which hydrocortisone is the better choice.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">break_even</span><span class="p">(</span><span class="n">utility_func</span><span class="p">,</span> <span class="n">ws</span><span class="p">):</span>
+    <span class="n">means</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">expected_utility_diff</span><span class="p">(</span><span class="n">counts</span><span class="p">,</span> <span class="n">utility_func</span><span class="p">(</span><span class="n">w</span><span class="p">),</span> <span class="n">rng</span><span class="p">,</span> <span class="mi">20_000</span><span class="p">))</span>
+             <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">ws</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">ws</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">means</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)]</span>
+
+<span class="n">additive</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">w</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="n">w</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">w</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="n">non_additive</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">w</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="n">w</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">w</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+
+<span class="n">ws2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">126</span><span class="p">)</span>
+<span class="n">break_even</span><span class="p">(</span><span class="n">additive</span><span class="p">,</span> <span class="n">ws2</span><span class="p">),</span> <span class="n">break_even</span><span class="p">(</span><span class="n">non_additive</span><span class="p">,</span> <span class="n">ws2</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(1.52, 1.92)
+</pre></div>
+</div>
+</div>
+</div>
+<p>With additive utilities, hydrocortisone is the better choice for weights up to about 1.5.
+With the non-additive utility, it’s the better choice up to about 1.9.
+So for weights between those values, the decision depends on the utility of the “both” outcome, which the benefit-harm plane doesn’t show.</p>
+<p>This is the approach of <a class="reference external" href="https://doi.org/10.1111/rssc.12582">Lee, Thall, Lim and Msaouel (2022)</a>, discussed below: instead of defining a region in the space of treatment effects, they define a utility for each combination of outcomes a patient might have, and choose the treatment with the higher expected utility.</p>
+</section>
+<section id="checking-the-assumptions">
+<h2>Checking the assumptions<a class="headerlink" href="#checking-the-assumptions" title="Link to this heading">#</a></h2>
+<p>I chose the uniform prior and the four-outcome model before computing anything, but it’s useful to check how much the results depend on them.
+First, with a Jeffreys prior, which is a Dirichlet distribution with all parameters equal to 1/2:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">p_P2</span><span class="p">,</span> <span class="n">q_P2</span> <span class="o">=</span> <span class="n">sample_posterior</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s1">'placebo'</span><span class="p">],</span> <span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">p_H2</span><span class="p">,</span> <span class="n">q_H2</span> <span class="o">=</span> <span class="n">sample_posterior</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s1">'hydrocortisone'</span><span class="p">],</span> <span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">theta_E2</span><span class="p">,</span> <span class="n">theta_T2</span> <span class="o">=</span> <span class="n">p_H2</span> <span class="o">-</span> <span class="n">p_P2</span><span class="p">,</span> <span class="n">q_H2</span> <span class="o">-</span> <span class="n">q_P2</span>
+
+<span class="n">prob_net_benefit</span><span class="p">(</span><span class="n">theta_E2</span><span class="p">,</span> <span class="n">theta_T2</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">region_probs</span><span class="p">(</span><span class="n">theta_E2</span><span class="p">,</span> <span class="n">theta_T2</span><span class="p">)[</span><span class="s1">'appreciable risk'</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(0.72131, 0.42236)
+</pre></div>
+</div>
+</div>
+</div>
+<p>Second, with separate beta distributions for the probabilities of benefit and harm, which ignores the association between them within an infant:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">sample_separate</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s1">'total'</span><span class="p">]</span>
+    <span class="n">k_benefit</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s1">'benefit only'</span><span class="p">]</span> <span class="o">+</span> <span class="n">row</span><span class="p">[</span><span class="s1">'both'</span><span class="p">]</span>
+    <span class="n">k_harm</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s1">'harm only'</span><span class="p">]</span> <span class="o">+</span> <span class="n">row</span><span class="p">[</span><span class="s1">'both'</span><span class="p">]</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">beta</span><span class="p">(</span><span class="n">k_benefit</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">total</span> <span class="o">-</span> <span class="n">k_benefit</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+    <span class="n">q</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">beta</span><span class="p">(</span><span class="n">k_harm</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">total</span> <span class="o">-</span> <span class="n">k_harm</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">p</span><span class="p">,</span> <span class="n">q</span>
+
+<span class="n">p_P3</span><span class="p">,</span> <span class="n">q_P3</span> <span class="o">=</span> <span class="n">sample_separate</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s1">'placebo'</span><span class="p">],</span> <span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+<span class="n">p_H3</span><span class="p">,</span> <span class="n">q_H3</span> <span class="o">=</span> <span class="n">sample_separate</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s1">'hydrocortisone'</span><span class="p">],</span> <span class="n">rng</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+<span class="n">theta_E3</span><span class="p">,</span> <span class="n">theta_T3</span> <span class="o">=</span> <span class="n">p_H3</span> <span class="o">-</span> <span class="n">p_P3</span><span class="p">,</span> <span class="n">q_H3</span> <span class="o">-</span> <span class="n">q_P3</span>
+
+<span class="n">prob_net_benefit</span><span class="p">(</span><span class="n">theta_E3</span><span class="p">,</span> <span class="n">theta_T3</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">region_probs</span><span class="p">(</span><span class="n">theta_E3</span><span class="p">,</span> <span class="n">theta_T3</span><span class="p">)[</span><span class="s1">'appreciable risk'</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(0.72183, 0.42501)
+</pre></div>
+</div>
+</div>
+</div>
+<p>Neither choice changes the results much: in both cases, the probability of net benefit with <span class="math notranslate nohighlight">\(w = 1\)</span> is about 0.72, compared with 0.71, and the probability of appreciable risk is about 0.42, compared with 0.41.
+The association between benefit and harm within an infant is weak in these data, so modeling the four outcomes hardly matters here; it would matter more if the harm were more common (or less) among patients who also benefit.</p>
+</section>
+<section id="discussion">
+<h2>Discussion<a class="headerlink" href="#discussion" title="Link to this heading">#</a></h2>
+<p>OP asked for examples and theoretical guidance.
+Here are the examples I found:</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://doi.org/10.1186/1471-2288-6-48">Shaffer and Watterberg (2006)</a> is the source of the example in this notebook, and it does almost exactly what OP describes, with data from a randomized trial. They plot the joint distribution of the benefit and harm differences, compute the probability of regions in the plane, and compute the probability of positive net benefit as a function of the weight. Their analysis is Bayesian, but minimally: they use a normal approximation to the posterior distribution with a flat prior. As we’ve seen, the approximation is good for the net benefit, but not as good for regions defined by the harm alone, when the harm is rare.</p></li>
+<li><p><a class="reference external" href="https://doi.org/10.1111/rssc.12582">Lee, Thall, Lim and Msaouel (2022)</a> reanalyze a Phase III randomized trial (CALGB 40503) comparing letrozole plus bevacizumab with letrozole alone in advanced breast cancer: the combination improved progression-free survival but caused more toxicity. They fit a Bayesian model to both outcomes and choose the treatment with the higher expected utility, using a utility function elicited from oncologists that depends on the patient’s age. They find that the combination is preferable for patients up to about age 70, and letrozole alone for older patients. This example uses expected utility rather than regions, but it is about the same trade-off, in a later-stage trial.</p></li>
+</ul>
+<p>For theory, the most developed literature on this kind of analysis is in health economics, where the two dimensions are cost and health effect, rather than harm and benefit:</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://doi.org/10.1002/hec.4730030505">van Hout et al. (1994)</a> introduced the cost-effectiveness plane and the acceptability curve: the probability that the pair of effects falls below a line through the origin, as a function of the line’s slope. Their example is a randomized Phase II trial.</p></li>
+<li><p><a class="reference external" href="https://doi.org/10.1177/0272989X98018002S09">Stinnett and Mullahy (1998)</a> proposed net health benefit, a linear combination like OP’s, and explained why it is easier to work with than a ratio of the two effects: the meaning of a ratio depends on the quadrant the effects are in, so its distribution is hard to interpret when the effects might have either sign.</p></li>
+</ul>
+<p>In this notebook, I computed the probability of the region and the expected utility from the same posterior distribution, but they answer different questions:</p>
+<ul class="simple">
+<li><p>For a given weight, the probability of net benefit tells us how confident we can be that the treatment is better. The acceptability curve shows how that confidence depends on the weight.</p></li>
+<li><p>The expected utility tells us which treatment to choose, given a utility function. If the utilities are additive, the two approaches agree about the sign of the net benefit; if not, the region in the benefit-harm plane can’t capture the trade-off, and we have to model the joint outcomes.</p></li>
+</ul>
+<p>A few other points:</p>
+<ul class="simple">
+<li><p>The thresholds and weights should be chosen before seeing the data. van Hout et al. make this point about the acceptability curve: otherwise, it is too easy to find a weight that gives the desired answer after the fact. Reporting the whole curve avoids choosing one.</p></li>
+<li><p>Modeling the four outcomes keeps the association between benefit and harm within patients. It hardly mattered in this example, but it’s needed to compute expected utility when the utilities aren’t additive.</p></li>
+</ul>
+<p><em>A note on AI use: This notebook was developed primarily by Claude Code, with guidance and revisions by Allen Downey.</em></p>
+<p><a class="reference external" href="https://allendowney.github.io/DataQnA/index.html"><em>Data Q&amp;A: Answering the real questions with Python</em></a></p>
+<p>Copyright 2026 <a class="reference external" href="https://allendowney.com">Allen B. Downey</a></p>
+<p>License: <a class="reference external" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International</a></p>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./."
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="dual_choice.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Up or Down? Three Experiments, One Question</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="corr_trend.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">What does “strength” mean?</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-data">The data</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-model">The model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-benefit-harm-plane">The benefit-harm plane</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#regions">Regions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-acceptability-curve">The acceptability curve</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#probability-or-expected-utility">Probability or expected utility?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#checking-the-assumptions">Checking the assumptions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#discussion">Discussion</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Allen B. Downey
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2023.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+<div class="extra_footer">
+  <script>new Image().src="https://greenteapress.com/gh.gif?u="+encodeURIComponent(location.href)+"&r="+encodeURIComponent(document.referrer)</script>
+
+</div>
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
