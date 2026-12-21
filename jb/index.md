@@ -14,7 +14,7 @@ The articles are grouped into five parts:
 - **Probability and distributions**: what PMFs, PDFs and likelihoods mean, the gambler's fallacy, hazard rates, and how to tell whether events arrive at random.
 - **Summarizing data**: which standard deviation to use, percentile ranks, Likert scales, and combining risks.
 - **Estimation and uncertainty**: what a confidence interval means, bootstrapping proportions, means and percentiles, Bayesian estimation with small samples, and tracking a rate that drifts.
-- **Testing, sample size, and experiments**: comparing percentiles and slopes, choosing a sample size, and analyzing a small experiment.
+- **Testing, sample size, and experiments**: comparing percentiles and slopes, choosing a sample size, analyzing a small experiment, and weighing benefit against harm in a clinical trial.
 - **Regression and models**: correlation and trend lines, R-squared versus p-values, heteroskedasticity, standardizing variables, data where the subjects can't be told apart, and immortal time bias in survival analysis.
 
 Each article stands on its own, so you can start anywhere. At the top of each one there's a link you can use to run the notebook on Colab.

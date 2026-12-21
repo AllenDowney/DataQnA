@@ -50,6 +50,7 @@ Read the articles at **[allendowney.github.io/DataQnA](https://allendowney.githu
 | [Bernoulli's Sample Size](https://allendowney.github.io/DataQnA/bernoulli.html) | [Run on Colab](https://colab.research.google.com/github/AllenDowney/DataQnA/blob/main/nb/bernoulli.ipynb) |
 | [Sample Size Selection](https://allendowney.github.io/DataQnA/sample_size.html) | [Run on Colab](https://colab.research.google.com/github/AllenDowney/DataQnA/blob/main/nb/sample_size.ipynb) |
 | [Up or Down? Three Experiments, One Question](https://allendowney.github.io/DataQnA/dual_choice.html) | [Run on Colab](https://colab.research.google.com/github/AllenDowney/DataQnA/blob/main/nb/dual_choice.ipynb) |
+| [Regions of Benefit and Harm](https://allendowney.github.io/DataQnA/benefit_harm.html) | [Run on Colab](https://colab.research.google.com/github/AllenDowney/DataQnA/blob/main/nb/benefit_harm.ipynb) |
 
 ### Regression and models
 

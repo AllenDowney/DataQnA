@@ -32,6 +32,7 @@ parts:
   - file: bernoulli.ipynb
   - file: sample_size.ipynb
   - file: dual_choice.ipynb
+  - file: benefit_harm.ipynb
 - caption: Regression and models
   chapters:
   - file: corr_trend.ipynb

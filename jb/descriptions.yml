@@ -123,3 +123,7 @@ immortal_time: >-
 poisson_drift: >-
   Estimating a Poisson rate that holds steady, then drifts: why a gamma prior turns back
   into exponential smoothing, and a Bayesian filter whose smoothing weight adapts.
+
+benefit_harm: >-
+  When a treatment helps one outcome and harms another: the posterior probability of a
+  region of net benefit, the acceptability curve, and how both relate to expected utility.
