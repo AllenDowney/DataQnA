@@ -1,0 +1,1345 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Are Those Clusters Real?" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://allendowney.github.io/DataQnA/flood_clusters.html" />
+<meta property="og:site_name" content="Data Q&A" />
+<meta property="og:description" content="A clustering algorithm always finds clusters, so when we apply one to real data, we have to ask whether the groups it finds tell us something about the world or only something about the algorithm. ..." />
+<meta property="og:image:width" content="1146" />
+<meta property="og:image:height" content="600" />
+<meta property="og:image" content="https://allendowney.github.io/DataQnA/_images/social_previews/summary_flood_clusters_a972fbd2.png" />
+<meta property="og:image:alt" content="A clustering algorithm always finds clusters, so when we apply one to real data, we have to ask whether the groups it finds tell us something about the world or only something about the algorithm. ..." />
+<meta name="twitter:card" content="summary_large_image" />
+
+    <title>Are Those Clusters Real? &#8212; Data Q&amp;A</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=13237357" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js?v=4a39c7ea"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'flood_clusters';</script>
+    <link rel="canonical" href="https://allendowney.github.io/DataQnA/flood_clusters.html" />
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="Immortal Time: Complications, Survival, and Multistate Models" href="immortal_time.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Data Q&A</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="index.html">
+                    Data Q&A: Answering the Real Questions with Python
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Probability and distributions</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="pmf_and_pdf.html">PMFs and PDFs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="likelihood.html">Density and Likelihood</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gambler.html">Gamblers and Large Numbers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hazard.html">Hazard and Survival</a></li>
+<li class="toctree-l1"><a class="reference internal" href="poisson_process.html">Poisson Processes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="poisson_umm.html">Do People Um at Random?</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Summarizing data</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="standard_dev.html">Which Standard Deviation?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="count_data.html">Standard deviation of a count variable</a></li>
+<li class="toctree-l1"><a class="reference internal" href="percentile_rank.html">What is a Percentile Rank?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="likert_mean.html">Likert scale analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="combine_risk.html">Combining Risks</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Estimation and uncertainty</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="confidence.html">What does a confidence interval mean?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="proportions.html">Bootstrapping a Proportion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="harmonic.html">Bootstrapping the harmonic mean</a></li>
+<li class="toctree-l1"><a class="reference internal" href="low_percentile.html">Bootstrapping percentiles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gauss_bayes.html">Estimation with Small Samples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="resample_logit.html">Resampling and Logistic Regression</a></li>
+<li class="toctree-l1"><a class="reference internal" href="poisson_drift.html">Smoothing That Adapts</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Testing, sample size, and experiments</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="test_percentile.html">Testing percentiles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="diff_slope.html">Testing a Difference in Slopes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bernoulli.html">Bernoulli’s Sample Size</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sample_size.html">Sample Size Selection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dual_choice.html">Up or Down? Three Experiments, One Question</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benefit_harm.html">Regions of Benefit and Harm</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Regression and models</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="corr_trend.html">What does “strength” mean?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="good_model.html">How Good is This Model?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="log_heterosked.html">Logarithms and heteroskedasticity</a></li>
+<li class="toctree-l1"><a class="reference internal" href="standardize.html">Standardization and Normalization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="unlabeled_litters.html">Time to a Milestone When You Can’t Tell the Subjects Apart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="immortal_time.html">Immortal Time: Complications, Survival, and Multistate Models</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Are Those Clusters Real?</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+<a href="https://github.com/AllenDowney/DataQnA" target="_blank"
+   class="btn btn-sm btn-source-repository-button"
+   title="Source repository"
+   data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+
+</a>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/flood_clusters.ipynb" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Are Those Clusters Real?</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-data">The data</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reproducing-the-clusters">Reproducing the clusters</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-the-clusters-are-made-of">What the clusters are made of</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-model-of-the-counts">A model of the counts</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#can-the-pipeline-detect-a-real-grouping">Can the pipeline detect a real grouping?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#each-site-s-own-mix">Each site’s own mix</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#discussion">Discussion</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="are-those-clusters-real">
+<h1>Are Those Clusters Real?<a class="headerlink" href="#are-those-clusters-real" title="Link to this heading">#</a></h1>
+<p>A clustering algorithm always finds clusters, so when we apply one to real data, we have to ask whether the groups it finds tell us something about the world or only something about the algorithm. The usual way to check is to compare the clustering with clusterings of simulated data that have no groups. But that comparison is only as good as its power: if it can’t detect groups we know are there, failing to find any doesn’t mean much.</p>
+<p>That’s my summary of this <a class="reference external" href="https://stats.stackexchange.com/questions/680050">question from Cross Validated</a>, the statistics Q&amp;A site:</p>
+<blockquote>
+<div><p>I have street flood sensor data for 179 sites in New York City (each site has 3 or more recorded floods, 3,477 floods in total). I want to group the sites by <em>how</em> they flood, for a descriptive dashboard (not predicting anything). Basically I am trying to see whether any grouping gives distinct, stable, and physically meaningful insight beyond slicing a narrow continuum.</p>
+<p>[…] I clustered the flood events first, then group the sites by their mix of flood types […] coastal-storm floods […] summer rain floods […] dry-weather floods […] I counted each site’s floods of each type […] Then I shrank the shares toward the citywide mix with 3 pseudo-floods […] took centered log ratios, and standardized. […] k-means with k = 3 on that […]</p>
+<p>Does the second approach give real grouping, or is it a side effect of the two-step design? […] Should I report soft memberships instead of hard labels?</p>
+</div></blockquote>
+<p>OP did a careful job, and in comments after the first answers, they reported more tests. In the most important one, each simulated site keeps its own number of floods and draws its mix of flood types from a single Dirichlet distribution, so there are no groups. When OP replays the whole process, including the choice of method and number of clusters, the observed clustering is not unusual (p = 0.13). They concluded that neither approach shows groups beyond one smooth population.</p>
+<p>I agree with most of that, but I think the null test can’t support the last step. In this notebook I’ll:</p>
+<ol class="arabic simple">
+<li><p>Reproduce OP’s site clusters from the data they posted, and show that they mostly sort sites by which flood types have zero counts.</p></li>
+<li><p>Use simulation to check whether OP’s pipeline can detect a grouping that we know is real: tidal and non-tidal sites, with different mixes of flood types.</p></li>
+<li><p>Model the counts directly, which detects that grouping easily, and use the model to estimate each site’s mix with its uncertainty, which answers the question about soft memberships.</p></li>
+</ol>
+<p><a class="reference external" href="https://colab.research.google.com/github/AllenDowney/DataQnA/blob/main/nb/flood_clusters.ipynb">Click here to run this notebook on Colab</a>.</p>
+<p>I’ll download a utilities module with some of my frequently-used functions, and then import the libraries we’ll need.</p>
+<div class="cell tag_remove-print tag_hide-cell docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell content</p>
+<p class="expanded admonition-title">Hide code cell content</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">os.path</span><span class="w"> </span><span class="kn">import</span> <span class="n">basename</span><span class="p">,</span> <span class="n">exists</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">download</span><span class="p">(</span><span class="n">url</span><span class="p">):</span>
+    <span class="n">filename</span> <span class="o">=</span> <span class="n">basename</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">exists</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">urllib.request</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlretrieve</span>
+
+        <span class="n">local</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">urlretrieve</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Downloaded "</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">local</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">filename</span>
+
+<span class="n">download</span><span class="p">(</span><span class="s1">'https://github.com/AllenDowney/DataQnA/raw/main/nb/utils.py'</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+</details>
+</div>
+<div class="cell tag_remove-print tag_hide-cell docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell content</p>
+<p class="expanded admonition-title">Hide code cell content</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">np</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">legacy</span><span class="o">=</span><span class="s1">'1.25'</span><span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">decorate</span>
+</pre></div>
+</div>
+</div>
+</details>
+</div>
+<section id="the-data">
+<h2>The data<a class="headerlink" href="#the-data" title="Link to this heading">#</a></h2>
+<p>OP posted one row per site. The columns we’ll use are <code class="docutils literal notranslate"><span class="pre">tidal</span></code>, which is 1 if the site is on the tidal shoreline, and the number of floods of each type, <code class="docutils literal notranslate"><span class="pre">n_coast</span></code>, <code class="docutils literal notranslate"><span class="pre">n_rain</span></code> and <code class="docutils literal notranslate"><span class="pre">n_dry</span></code>.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">download</span><span class="p">(</span><span class="s1">'https://github.com/AllenDowney/DataQnA/raw/main/data/flood_sites.csv'</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">sites</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s1">'flood_sites.csv'</span><span class="p">)</span>
+<span class="n">type_cols</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'n_coast'</span><span class="p">,</span> <span class="s1">'n_rain'</span><span class="p">,</span> <span class="s1">'n_dry'</span><span class="p">]</span>
+<span class="n">counts</span> <span class="o">=</span> <span class="n">sites</span><span class="p">[</span><span class="n">type_cols</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
+<span class="n">n</span> <span class="o">=</span> <span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">tidal</span> <span class="o">=</span> <span class="n">sites</span><span class="p">[</span><span class="s1">'tidal'</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
+<span class="n">sites</span><span class="p">[[</span><span class="s1">'tidal'</span><span class="p">,</span> <span class="s1">'n'</span><span class="p">]</span> <span class="o">+</span> <span class="n">type_cols</span><span class="p">]</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>tidal</th>
+      <th>n</th>
+      <th>n_coast</th>
+      <th>n_rain</th>
+      <th>n_dry</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1</td>
+      <td>412</td>
+      <td>56</td>
+      <td>79</td>
+      <td>277</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1</td>
+      <td>657</td>
+      <td>93</td>
+      <td>85</td>
+      <td>479</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>1</td>
+      <td>40</td>
+      <td>10</td>
+      <td>23</td>
+      <td>7</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>1</td>
+      <td>31</td>
+      <td>10</td>
+      <td>21</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>1</td>
+      <td>197</td>
+      <td>22</td>
+      <td>27</td>
+      <td>148</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The number of floods per site varies a lot. Half of the sites have 6 or fewer, and the two sites with the most have 412 and 657.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>count    179.000000
+mean      19.424581
+std       62.120476
+min        3.000000
+25%        4.000000
+50%        6.000000
+75%       12.000000
+max      657.000000
+dtype: float64
+</pre></div>
+</div>
+</div>
+</div>
+<p>That matters because a site’s share of each flood type is estimated from its own floods. With 3 floods, the estimated shares can only be 0, 1/3, 2/3 or 1, which is why so many sites end up at exactly the same point (OP reports that 93 of the 179 rows are tied with another row).</p>
+</section>
+<section id="reproducing-the-clusters">
+<h2>Reproducing the clusters<a class="headerlink" href="#reproducing-the-clusters" title="Link to this heading">#</a></h2>
+<p>Here’s OP’s second approach, translated from R. It shrinks each site’s shares toward the citywide mix with 3 pseudo-floods, computes centered log ratios, standardizes them, and runs k-means with 3 clusters.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.cluster</span><span class="w"> </span><span class="kn">import</span> <span class="n">KMeans</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">silhouette_score</span><span class="p">,</span> <span class="n">adjusted_rand_score</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cluster_sites</span><span class="p">(</span><span class="n">counts</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Run OP's approach B; return the silhouette and the labels."""</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="p">(</span><span class="n">counts</span> <span class="o">+</span> <span class="n">a</span> <span class="o">*</span> <span class="n">g</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">+</span> <span class="n">a</span><span class="p">)</span>
+    <span class="n">clr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">X</span> <span class="o">=</span> <span class="p">(</span><span class="n">clr</span> <span class="o">-</span> <span class="n">clr</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span> <span class="o">/</span> <span class="n">clr</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">labels</span> <span class="o">=</span> <span class="n">KMeans</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">n_init</span><span class="o">=</span><span class="mi">25</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">)</span><span class="o">.</span><span class="n">labels_</span>
+    <span class="k">return</span> <span class="n">silhouette_score</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">labels</span><span class="p">),</span> <span class="n">labels</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">obs_sil</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="n">cluster_sites</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span>
+<span class="n">obs_sil</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">labels</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(0.4803039417281052, array([52, 29, 98]))
+</pre></div>
+</div>
+</div>
+</div>
+<p>The group sizes and silhouette match OP’s results: groups of 98, 52 and 29 sites, with average silhouette 0.48 (k-means labels the groups arbitrarily, so the order might differ).
+Here’s the mix of flood types in each group, pooling the floods of the sites in the group, and the fraction of sites in each group that are tidal.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">summarize</span><span class="p">(</span><span class="n">labels</span><span class="p">):</span>
+    <span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">counts</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s1">'coast'</span><span class="p">,</span> <span class="s1">'rain'</span><span class="p">,</span> <span class="s1">'dry'</span><span class="p">])</span>
+    <span class="n">table</span><span class="p">[</span><span class="s1">'group'</span><span class="p">]</span> <span class="o">=</span> <span class="n">labels</span>
+    <span class="n">mix</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s1">'group'</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">mix</span> <span class="o">=</span> <span class="n">mix</span><span class="o">.</span><span class="n">div</span><span class="p">(</span><span class="n">mix</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">mix</span><span class="p">[</span><span class="s1">'sites'</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">labels</span><span class="p">)</span>
+    <span class="n">mix</span><span class="p">[</span><span class="s1">'median n'</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">labels</span><span class="p">)</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>
+    <span class="n">mix</span><span class="p">[</span><span class="s1">'tidal'</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">tidal</span><span class="p">)</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">labels</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">mix</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+
+<span class="n">summarize</span><span class="p">(</span><span class="n">labels</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>coast</th>
+      <th>rain</th>
+      <th>dry</th>
+      <th>sites</th>
+      <th>median n</th>
+      <th>tidal</th>
+    </tr>
+    <tr>
+      <th>group</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>0.02</td>
+      <td>0.81</td>
+      <td>0.17</td>
+      <td>52</td>
+      <td>4.0</td>
+      <td>0.13</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>0.19</td>
+      <td>0.17</td>
+      <td>0.65</td>
+      <td>29</td>
+      <td>15.0</td>
+      <td>0.62</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>0.29</td>
+      <td>0.68</td>
+      <td>0.02</td>
+      <td>98</td>
+      <td>6.0</td>
+      <td>0.14</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>One group is mostly dry-weather floods, and most of its sites are tidal. This is the group OP noticed is close to the shoreline. In the other two groups, almost none of the floods are dry-weather floods in one, and almost none are coastal in the other. That pattern suggests that the groups depend on which counts are zero.</p>
+</section>
+<section id="what-the-clusters-are-made-of">
+<h2>What the clusters are made of<a class="headerlink" href="#what-the-clusters-are-made-of" title="Link to this heading">#</a></h2>
+<p>To check, I’ll label each site with the flood types it has at least one of: <code class="docutils literal notranslate"><span class="pre">C</span></code> for coastal and <code class="docutils literal notranslate"><span class="pre">D</span></code> for dry-weather (almost every site has at least one rain flood).</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">coast_part</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">counts</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'C'</span><span class="p">,</span> <span class="s1">'-'</span><span class="p">)</span>
+<span class="n">dry_part</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">counts</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'D'</span><span class="p">,</span> <span class="s1">'-'</span><span class="p">)</span>
+<span class="n">zero_pattern</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">char</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">coast_part</span><span class="p">,</span> <span class="n">dry_part</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">zero_pattern</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">margins</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>col_0</th>
+      <th>0</th>
+      <th>1</th>
+      <th>2</th>
+      <th>All</th>
+    </tr>
+    <tr>
+      <th>row_0</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>--</th>
+      <td>30</td>
+      <td>0</td>
+      <td>0</td>
+      <td>30</td>
+    </tr>
+    <tr>
+      <th>-D</th>
+      <td>17</td>
+      <td>2</td>
+      <td>0</td>
+      <td>19</td>
+    </tr>
+    <tr>
+      <th>C-</th>
+      <td>1</td>
+      <td>3</td>
+      <td>88</td>
+      <td>92</td>
+    </tr>
+    <tr>
+      <th>CD</th>
+      <td>4</td>
+      <td>24</td>
+      <td>10</td>
+      <td>38</td>
+    </tr>
+    <tr>
+      <th>All</th>
+      <td>52</td>
+      <td>29</td>
+      <td>98</td>
+      <td>179</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The zero pattern predicts the group for most sites: one group has the sites with coastal floods but no dry ones, one has the sites with no coastal floods, and one has the sites with both. The adjusted Rand index (ARI) between the groups and the zero patterns is 0.66. For comparison, here’s the ARI between the groups and the tidal indicator.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">adjusted_rand_score</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">zero_pattern</span><span class="p">),</span> <span class="n">adjusted_rand_score</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">tidal</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(0.6642830269762742, 0.1265756455879958)
+</pre></div>
+</div>
+</div>
+</div>
+<p>The problem is that at sites with few floods, a zero is often a matter of chance. If 20% of a site’s floods are coastal, the probability that 4 floods include no coastal floods is 0.8⁴ ≈ 0.41.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="mf">0.8</span><span class="o">**</span><span class="mi">3</span><span class="p">,</span> <span class="mf">0.8</span><span class="o">**</span><span class="mi">4</span><span class="p">,</span> <span class="mf">0.8</span><span class="o">**</span><span class="mi">6</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(0.5120000000000001, 0.4096000000000001, 0.2621440000000001)
+</pre></div>
+</div>
+</div>
+</div>
+<p>The shrinkage keeps the zeros from producing infinite log ratios, but it doesn’t change the fact that they separate the sites into groups. And it shrinks toward a mix that represents few of the sites. The citywide mix pools all floods, so it’s dominated by the two sites with the most floods, which are mostly dry-weather floods.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">g</span> <span class="o">=</span> <span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="n">g</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>array([0.201, 0.373, 0.426])
+</pre></div>
+</div>
+</div>
+</div>
+<p>According to the pooled mix, 43% of floods are dry-weather floods, but at a typical site the share is closer to 10%, as we’ll see in the next section. So the shrinkage gives a site with 3 floods, none of them dry-weather, a dry share of 0.21.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="mi">3</span> <span class="o">*</span> <span class="n">g</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">/</span> <span class="p">(</span><span class="mi">3</span> <span class="o">+</span> <span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>0.21297095197008917
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="a-model-of-the-counts">
+<h2>A model of the counts<a class="headerlink" href="#a-model-of-the-counts" title="Link to this heading">#</a></h2>
+<p>To find out whether the sites form groups, we need a model of how each site’s counts are generated. A simple one is the Dirichlet-multinomial model, which OP also used for their null model: each site has its own mix of flood types, drawn from a Dirichlet distribution, and its counts are a multinomial sample from its mix, with its own number of floods.</p>
+<p>The following function computes the log-likelihood of a set of counts under this model with Dirichlet parameters <code class="docutils literal notranslate"><span class="pre">alpha</span></code>, and finds the maximum-likelihood estimate of <code class="docutils literal notranslate"><span class="pre">alpha</span></code>.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.special</span><span class="w"> </span><span class="kn">import</span> <span class="n">gammaln</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">dm_loglik</span><span class="p">(</span><span class="n">alpha</span><span class="p">,</span> <span class="n">counts</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Log-likelihood of the counts under a Dirichlet-multinomial model,</span>
+<span class="sd">    leaving out the multinomial coefficients, which don't depend on alpha."""</span>
+    <span class="n">A</span> <span class="o">=</span> <span class="n">alpha</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">terms</span> <span class="o">=</span> <span class="n">gammaln</span><span class="p">(</span><span class="n">counts</span> <span class="o">+</span> <span class="n">alpha</span><span class="p">)</span> <span class="o">-</span> <span class="n">gammaln</span><span class="p">(</span><span class="n">alpha</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">gammaln</span><span class="p">(</span><span class="n">A</span><span class="p">)</span> <span class="o">-</span> <span class="n">gammaln</span><span class="p">(</span><span class="n">n</span> <span class="o">+</span> <span class="n">A</span><span class="p">)</span> <span class="o">+</span> <span class="n">terms</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fit_dm</span><span class="p">(</span><span class="n">counts</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Find the maximum-likelihood alpha; return alpha and the log-likelihood."""</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="k">lambda</span> <span class="n">theta</span><span class="p">:</span> <span class="o">-</span><span class="n">dm_loglik</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">theta</span><span class="p">),</span> <span class="n">counts</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">x</span><span class="p">),</span> <span class="o">-</span><span class="n">res</span><span class="o">.</span><span class="n">fun</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Here are the estimates if all sites share one Dirichlet distribution (I’ll call this model M0), and if tidal and non-tidal sites each have their own (model M1).</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">alpha_all</span><span class="p">,</span> <span class="n">ll_all</span> <span class="o">=</span> <span class="n">fit_dm</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span>
+<span class="n">alpha_non</span><span class="p">,</span> <span class="n">ll_non</span> <span class="o">=</span> <span class="n">fit_dm</span><span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="n">tidal</span> <span class="o">==</span> <span class="mi">0</span><span class="p">])</span>
+<span class="n">alpha_tid</span><span class="p">,</span> <span class="n">ll_tid</span> <span class="o">=</span> <span class="n">fit_dm</span><span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="n">tidal</span> <span class="o">==</span> <span class="mi">1</span><span class="p">])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">describe_alpha</span><span class="p">(</span><span class="n">alpha</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">alpha</span> <span class="o">/</span> <span class="n">alpha</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">alpha</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+                     <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s1">'coast'</span><span class="p">,</span> <span class="s1">'rain'</span><span class="p">,</span> <span class="s1">'dry'</span><span class="p">,</span> <span class="s1">'concentration'</span><span class="p">])</span>
+
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">'M0 all'</span><span class="p">:</span> <span class="n">describe_alpha</span><span class="p">(</span><span class="n">alpha_all</span><span class="p">),</span>
+              <span class="s1">'M1 non-tidal'</span><span class="p">:</span> <span class="n">describe_alpha</span><span class="p">(</span><span class="n">alpha_non</span><span class="p">),</span>
+              <span class="s1">'M1 tidal'</span><span class="p">:</span> <span class="n">describe_alpha</span><span class="p">(</span><span class="n">alpha_tid</span><span class="p">)})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>M0 all</th>
+      <th>M1 non-tidal</th>
+      <th>M1 tidal</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>coast</th>
+      <td>0.276</td>
+      <td>0.237</td>
+      <td>0.311</td>
+    </tr>
+    <tr>
+      <th>rain</th>
+      <td>0.618</td>
+      <td>0.709</td>
+      <td>0.403</td>
+    </tr>
+    <tr>
+      <th>dry</th>
+      <td>0.106</td>
+      <td>0.054</td>
+      <td>0.286</td>
+    </tr>
+    <tr>
+      <th>concentration</th>
+      <td>3.414</td>
+      <td>7.189</td>
+      <td>3.507</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The first three rows are the mean mix at a typical site, and the concentration is the sum of the parameters, which we can think of as a number of pseudo-floods. For all sites, the estimated concentration is 3.4, so OP’s choice of 3 pseudo-floods is about the right strength of shrinkage. But the mean mix is different from the pooled mix: at a typical site, about 11% of floods are dry-weather floods, not 43%.</p>
+<p>The two kinds of sites are different. At a typical non-tidal site, about 5% of floods are dry-weather floods; at a typical tidal site, about 29% are. The likelihood ratio statistic shows that this difference is much too large to be due to chance: M1 has three more parameters than M0, and the statistic is about 69, compared with a 95th percentile of 7.8 for a chi-squared distribution with 3 degrees of freedom.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">chi2</span>
+
+<span class="n">lr_obs</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">ll_non</span> <span class="o">+</span> <span class="n">ll_tid</span> <span class="o">-</span> <span class="n">ll_all</span><span class="p">)</span>
+<span class="n">lr_obs</span><span class="p">,</span> <span class="n">chi2</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(68.81248350163878, 7.814727903251179)
+</pre></div>
+</div>
+</div>
+</div>
+<p>So the sites are not one homogeneous population: tidal and non-tidal sites flood differently. This grouping is not a discovery, since tidal exposure is known in advance and the dry-weather floods are mostly tidal. But it gives us a test case: a real grouping, with plenty of variation within each group. Can OP’s pipeline detect it?</p>
+</section>
+<section id="can-the-pipeline-detect-a-real-grouping">
+<h2>Can the pipeline detect a real grouping?<a class="headerlink" href="#can-the-pipeline-detect-a-real-grouping" title="Link to this heading">#</a></h2>
+<p>To find out, I’ll simulate data from three models. In each one, every site keeps its own number of floods.</p>
+<ul class="simple">
+<li><p>M0: every site draws its mix from the Dirichlet distribution fitted to all sites. There are no groups, so this is OP’s null model.</p></li>
+<li><p>M1: tidal and non-tidal sites draw their mixes from their own fitted Dirichlet distributions. There are two real groups.</p></li>
+<li><p>M2: an easier case for comparison, with three well-separated groups. Each site belongs to a group with probability proportional to OP’s group sizes, and draws its mix from a Dirichlet distribution centered on that group’s mix, with concentration 20.</p></li>
+</ul>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">17</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="n">alphas</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Draw each site's mix from its row of alphas, then its counts."""</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">rng</span><span class="o">.</span><span class="n">multinomial</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">rng</span><span class="o">.</span><span class="n">dirichlet</span><span class="p">(</span><span class="n">alpha</span><span class="p">))</span>
+                     <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">alpha</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">alphas</span><span class="p">)])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">simulate_M0</span><span class="p">():</span>
+    <span class="n">alphas</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">alpha_all</span><span class="p">,</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">simulate</span><span class="p">(</span><span class="n">alphas</span><span class="p">),</span> <span class="kc">None</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">simulate_M1</span><span class="p">():</span>
+    <span class="n">alphas</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">tidal</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="n">alpha_tid</span><span class="p">,</span> <span class="n">alpha_non</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">simulate</span><span class="p">(</span><span class="n">alphas</span><span class="p">),</span> <span class="n">tidal</span>
+
+<span class="n">group_mixes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.30</span><span class="p">,</span> <span class="mf">0.65</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">],</span>
+                        <span class="p">[</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.90</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">],</span>
+                        <span class="p">[</span><span class="mf">0.20</span><span class="p">,</span> <span class="mf">0.20</span><span class="p">,</span> <span class="mf">0.60</span><span class="p">]])</span>
+<span class="n">group_probs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">98</span><span class="p">,</span> <span class="mi">52</span><span class="p">,</span> <span class="mi">29</span><span class="p">])</span> <span class="o">/</span> <span class="mi">179</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">simulate_M2</span><span class="p">(</span><span class="n">concentration</span><span class="o">=</span><span class="mi">20</span><span class="p">):</span>
+    <span class="n">groups</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="n">p</span><span class="o">=</span><span class="n">group_probs</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">simulate</span><span class="p">(</span><span class="n">concentration</span> <span class="o">*</span> <span class="n">group_mixes</span><span class="p">[</span><span class="n">groups</span><span class="p">]),</span> <span class="n">groups</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>For each simulated dataset, I’ll run OP’s pipeline and record the silhouette and the ARI between the clusters and the true groups. I’ll also fit M0 and M1 to the simulated data and record the likelihood ratio statistic, which tests for the tidal grouping directly.</p>
+<p>To keep it simple, I’ll use k-means with k = 3 every time, rather than replaying OP’s choice of method and k, which would make the test less powerful, not more.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">run_trial</span><span class="p">(</span><span class="n">simulator</span><span class="p">):</span>
+    <span class="n">sim_counts</span><span class="p">,</span> <span class="n">truth</span> <span class="o">=</span> <span class="n">simulator</span><span class="p">()</span>
+    <span class="n">sil</span><span class="p">,</span> <span class="n">sim_labels</span> <span class="o">=</span> <span class="n">cluster_sites</span><span class="p">(</span><span class="n">sim_counts</span><span class="p">)</span>
+    <span class="n">ari</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span> <span class="k">if</span> <span class="n">truth</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">adjusted_rand_score</span><span class="p">(</span><span class="n">sim_labels</span><span class="p">,</span> <span class="n">truth</span><span class="p">)</span>
+    <span class="n">ll0</span> <span class="o">=</span> <span class="n">fit_dm</span><span class="p">(</span><span class="n">sim_counts</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">ll1</span> <span class="o">=</span> <span class="n">fit_dm</span><span class="p">(</span><span class="n">sim_counts</span><span class="p">[</span><span class="n">tidal</span> <span class="o">==</span> <span class="mi">0</span><span class="p">])[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">fit_dm</span><span class="p">(</span><span class="n">sim_counts</span><span class="p">[</span><span class="n">tidal</span> <span class="o">==</span> <span class="mi">1</span><span class="p">])[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">sil</span><span class="p">,</span> <span class="n">ari</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">ll1</span> <span class="o">-</span> <span class="n">ll0</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">run_trials</span><span class="p">(</span><span class="n">simulator</span><span class="p">,</span> <span class="n">iters</span><span class="o">=</span><span class="mi">300</span><span class="p">):</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">run_trial</span><span class="p">(</span><span class="n">simulator</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">iters</span><span class="p">)]</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s1">'silhouette'</span><span class="p">,</span> <span class="s1">'ARI'</span><span class="p">,</span> <span class="s1">'LR'</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">results</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">run_trials</span><span class="p">(</span><span class="n">simulator</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">simulator</span> <span class="ow">in</span>
+           <span class="p">[(</span><span class="s1">'M0'</span><span class="p">,</span> <span class="n">simulate_M0</span><span class="p">),</span> <span class="p">(</span><span class="s1">'M1'</span><span class="p">,</span> <span class="n">simulate_M1</span><span class="p">),</span> <span class="p">(</span><span class="s1">'M2'</span><span class="p">,</span> <span class="n">simulate_M2</span><span class="p">)]}</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Here are the distributions of silhouette scores under the three models, with the observed value.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">df</span> <span class="ow">in</span> <span class="n">results</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s1">'silhouette'</span><span class="p">],</span> <span class="n">bins</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">obs_sil</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">'gray'</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s1">'--'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'observed'</span><span class="p">)</span>
+<span class="n">decorate</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s1">'Average silhouette, k-means with k = 3'</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s1">'Count'</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/a061c91bb66470c034d5edeb2955fc9fe9bb01d0fbf4fe6a8fd3e47caeeca236.png" src="_images/a061c91bb66470c034d5edeb2955fc9fe9bb01d0fbf4fe6a8fd3e47caeeca236.png" />
+</div>
+</div>
+<p>The silhouette scores for M0 and M1 are almost the same. In fact M1, which has real groups, tends to produce slightly lower scores than M0, which has none. The scores for M2, with three well-separated groups, are higher, but they overlap with the others.</p>
+<p>To quantify that, I’ll use the 95th percentile of the silhouette scores under M0 as the critical value, and compute the fraction of datasets from each model that exceed it, which is the power of the test. I’ll do the same for the likelihood ratio test, with the chi-squared critical value.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">sil_crit</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="s1">'M0'</span><span class="p">][</span><span class="s1">'silhouette'</span><span class="p">]</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>
+<span class="n">lr_crit</span> <span class="o">=</span> <span class="n">chi2</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>
+
+<span class="n">summary</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="n">name</span><span class="p">:</span> <span class="p">{</span><span class="s1">'silhouette test'</span><span class="p">:</span> <span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s1">'silhouette'</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">sil_crit</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+           <span class="s1">'LR test'</span><span class="p">:</span> <span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s1">'LR'</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">lr_crit</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+           <span class="s1">'ARI with truth'</span><span class="p">:</span> <span class="n">df</span><span class="p">[</span><span class="s1">'ARI'</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()}</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">df</span> <span class="ow">in</span> <span class="n">results</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span><span class="o">.</span><span class="n">T</span>
+<span class="n">summary</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>silhouette test</th>
+      <th>LR test</th>
+      <th>ARI with truth</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>M0</th>
+      <td>0.05</td>
+      <td>0.05</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <th>M1</th>
+      <td>0.02</td>
+      <td>1.00</td>
+      <td>0.13</td>
+    </tr>
+    <tr>
+      <th>M2</th>
+      <td>0.64</td>
+      <td>0.07</td>
+      <td>0.38</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The first column shows that the silhouette test rejects M0 at the expected 5% rate when M0 is true, but it detects the tidal grouping no more often than that. Even with three well-separated groups, it rejects only part of the time, and k-means recovers the groups poorly (median ARI well below 1). The likelihood ratio test detects the tidal grouping every time.</p>
+<p>What does the observed silhouette tell us? Here’s where it falls in the distributions under M0 and M1.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span><span class="n">name</span><span class="p">:</span> <span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s1">'silhouette'</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">obs_sil</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+           <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">df</span> <span class="ow">in</span> <span class="n">results</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>M0    0.990
+M1    0.993
+M2    0.607
+dtype: float64
+</pre></div>
+</div>
+</div>
+</div>
+<p>With k fixed at 3, the observed silhouette is near the top of both distributions, so the data have some structure that neither model produces. One candidate is the relationship between the number of floods and the mix: in the models they are independent, but in the data, the sites with the most floods are mostly dry-weather floods.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">dry_share</span> <span class="o">=</span> <span class="n">counts</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">/</span> <span class="n">n</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">dry_share</span><span class="p">)</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">cut</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">1000</span><span class="p">]))</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(2, 5]        0.05
+(5, 10]       0.13
+(10, 30]      0.14
+(30, 1000]    0.36
+dtype: float64
+</pre></div>
+</div>
+</div>
+</div>
+<p>But OP found that when they replay their choice of method and k in the simulations, the observed clustering is not unusual. Either way, the simulations show that the silhouette test has almost no power to detect a grouping like this one, so failing it is not evidence that the sites form one smooth population.</p>
+</section>
+<section id="each-site-s-own-mix">
+<h2>Each site’s own mix<a class="headerlink" href="#each-site-s-own-mix" title="Link to this heading">#</a></h2>
+<p>Instead of assigning sites to groups, we can use the model to estimate each site’s mix of flood types, with its uncertainty. Under M1, the posterior distribution of a site’s mix, given the fitted Dirichlet parameters for its kind of site, is another Dirichlet distribution, with the site’s counts added to the parameters. Because the parameters are estimated from many sites, I’ll treat them as known, which is an empirical Bayes approximation; a hierarchical model, fitted with PyMC, would also account for the uncertainty in the parameters.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">alphas_M1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">tidal</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="n">alpha_tid</span><span class="p">,</span> <span class="n">alpha_non</span><span class="p">)</span>
+<span class="n">posterior_params</span> <span class="o">=</span> <span class="n">counts</span> <span class="o">+</span> <span class="n">alphas_M1</span>
+<span class="n">posterior_mean</span> <span class="o">=</span> <span class="n">posterior_params</span> <span class="o">/</span> <span class="n">posterior_params</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>To show the mixes, I’ll plot them in a triangle, with one corner for each type of flood.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">to_xy</span><span class="p">(</span><span class="n">p</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Map mixes of (coast, rain, dry) to points in a triangle."""</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_2d</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">p</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">p</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">p</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw_triangle</span><span class="p">():</span>
+    <span class="n">corners</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]])</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">corners</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">corners</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s1">'gray'</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">for</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">),</span> <span class="n">label</span><span class="p">,</span> <span class="n">va</span> <span class="ow">in</span> <span class="p">[((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="s1">'coastal'</span><span class="p">,</span> <span class="s1">'top'</span><span class="p">),</span> <span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="s1">'rain'</span><span class="p">,</span> <span class="s1">'top'</span><span class="p">),</span>
+                              <span class="p">((</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">),</span> <span class="s1">'dry weather'</span><span class="p">,</span> <span class="s1">'bottom'</span><span class="p">)]:</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s1">'center'</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="n">va</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">'equal'</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">'off'</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Here are the posterior means, with marker area proportional to the number of floods. For three sites, with 3, 15 and 657 floods, the clouds of points are samples from the posterior distribution of their mixes.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mf">5.5</span><span class="p">))</span>
+<span class="n">draw_triangle</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="s1">'C0'</span><span class="p">,</span> <span class="s1">'non-tidal'</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s1">'C1'</span><span class="p">,</span> <span class="s1">'tidal'</span><span class="p">)]:</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">to_xy</span><span class="p">(</span><span class="n">posterior_mean</span><span class="p">[</span><span class="n">tidal</span> <span class="o">==</span> <span class="n">t</span><span class="p">])</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="n">n</span><span class="p">[</span><span class="n">tidal</span> <span class="o">==</span> <span class="n">t</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">+</span> <span class="mi">5</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+
+<span class="n">examples</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">n</span> <span class="o">==</span> <span class="mi">3</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">n</span> <span class="o">==</span> <span class="mi">15</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">n</span><span class="p">)]</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">examples</span><span class="p">,</span> <span class="p">[</span><span class="s1">'C2'</span><span class="p">,</span> <span class="s1">'C4'</span><span class="p">,</span> <span class="s1">'C3'</span><span class="p">]):</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">to_xy</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">dirichlet</span><span class="p">(</span><span class="n">posterior_params</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span><span class="mi">300</span><span class="p">))</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.4</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s1">'posterior, </span><span class="si">{</span><span class="n">n</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">}</span><span class="s1"> floods'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s1">'upper right'</span><span class="p">,</span> <span class="n">markerscale</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">handletextpad</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">labelcolor</span><span class="o">=</span><span class="s1">'linecolor'</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">text</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">plt</span><span class="o">.</span><span class="n">gca</span><span class="p">()</span><span class="o">.</span><span class="n">get_legend</span><span class="p">()</span><span class="o">.</span><span class="n">get_texts</span><span class="p">(),</span> <span class="p">[</span><span class="s1">'C0'</span><span class="p">,</span> <span class="s1">'C1'</span><span class="p">,</span> <span class="s1">'C2'</span><span class="p">,</span> <span class="s1">'C4'</span><span class="p">,</span> <span class="s1">'C3'</span><span class="p">]):</span>
+    <span class="n">text</span><span class="o">.</span><span class="n">set_color</span><span class="p">(</span><span class="n">color</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/6daa14004e690144728a153dbe5129f3bc476d00bac3eab9264c4763cf48517b.png" src="_images/6daa14004e690144728a153dbe5129f3bc476d00bac3eab9264c4763cf48517b.png" />
+</div>
+</div>
+<p>The sites form a continuum. Most are near the rain corner or along the edge toward the coastal corner, and tidal sites extend toward the dry-weather corner. The posterior distribution for the site with 3 floods, which is non-tidal, stretches along the bottom edge from the rain corner most of the way to the coastal corner, and even the site with 15 floods, also non-tidal, has a posterior distribution that spans much of the triangle. Assigning sites like these to groups, hard or soft, would say more than the data can support. For the site with 657 floods, the posterior distribution is a small cloud near the dry-weather corner.</p>
+<p>To report this uncertainty in the dashboard, we could show each site’s estimated share of each type with an interval. Here’s the width of the 90% interval for the dry-weather share, as a function of the number of floods.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">beta</span>
+
+<span class="n">a</span> <span class="o">=</span> <span class="n">posterior_params</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">posterior_params</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="n">a</span>
+<span class="n">width</span> <span class="o">=</span> <span class="n">beta</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span> <span class="o">-</span> <span class="n">beta</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="s1">'C0'</span><span class="p">,</span> <span class="s1">'non-tidal'</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s1">'C1'</span><span class="p">,</span> <span class="s1">'tidal'</span><span class="p">)]:</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">n</span><span class="p">[</span><span class="n">tidal</span> <span class="o">==</span> <span class="n">t</span><span class="p">],</span> <span class="n">width</span><span class="p">[</span><span class="n">tidal</span> <span class="o">==</span> <span class="n">t</span><span class="p">],</span> <span class="n">s</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xscale</span><span class="p">(</span><span class="s1">'log'</span><span class="p">)</span>
+<span class="n">decorate</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s1">'Number of floods (log scale)'</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s1">'Width of 90</span><span class="si">% i</span><span class="s1">nterval'</span><span class="p">,</span>
+         <span class="n">title</span><span class="o">=</span><span class="s1">'Uncertainty in the dry-weather share'</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/efd72525f979de2ab45435369afd86aa9b7443e14346e7bf727e2f65389d919f.png" src="_images/efd72525f979de2ab45435369afd86aa9b7443e14346e7bf727e2f65389d919f.png" />
+</div>
+</div>
+<p>For tidal sites with fewer than 10 floods, the intervals are wide, typically more than 0.3. For non-tidal sites with no dry-weather floods, the intervals are narrow even with 3 floods, because the model borrows strength from the other non-tidal sites, where dry-weather floods are rare. So the intervals could replace OP’s plan to mark sites with fewer than 6 floods as too few to tell: how many floods are enough depends on the site.</p>
+</section>
+<section id="discussion">
+<h2>Discussion<a class="headerlink" href="#discussion" title="Link to this heading">#</a></h2>
+<p>OP asked three questions; Christian Hennig’s answer addresses the first, about the copula null model for the site features. Here’s how this analysis bears on the other two.</p>
+<p>Does the second approach give real groups, or is it a side effect of the two-step design? Mostly a side effect, though not quite of the two steps OP worried about. The groups follow the patterns of zero counts, and with 3 to 6 floods at half of the sites, many of those zeros are due to chance. The shrinkage doesn’t remove that effect, and it shrinks toward a mix dominated by two sites.</p>
+<p>Should the null model go back to the flood level? OP’s count-level null, with each site keeping its own number of floods, already captures the main problem, which is sampling variation at sites with few floods. But the simulations here show that comparing silhouettes with this null has almost no power: the pipeline could not detect the tidal grouping, which we know is real, and it did poorly even with well-separated groups. So failing the test does not show that the sites form one smooth population. In fact, they don’t: tidal and non-tidal sites have different mixes, and a model of the counts detects the difference easily.</p>
+<p>Should OP report soft memberships instead of hard labels? I would report neither. The posterior distribution of each site’s mix shows what the data say about the site, including how little we know about sites with few floods. If the dashboard needs groups, tidal and non-tidal sites are a natural division, known in advance and supported by the counts, with continuous variation within each.</p>
+<p>A few caveats:</p>
+<ul class="simple">
+<li><p>The flood types come from a clustering of events, and the uncertainty in classifying each flood isn’t propagated into the site-level analysis. With the event-level data, a model could classify floods and estimate site mixes jointly.</p></li>
+<li><p>The Dirichlet-multinomial models leave out the relationship between the number of floods and the mix. A model where the mix depends on the flood rate as well as tidal exposure might fit better.</p></li>
+<li><p>I haven’t tried to fit a mixture model with an unknown number of groups. The question it answers is whether the mixes come from discrete groups or a continuum, and with so few floods at most sites, the data contain little information about that distinction.</p></li>
+</ul>
+<p><em>A note on AI use: This notebook was developed primarily by Claude Code, with guidance and revisions by Allen Downey.</em></p>
+<p><a class="reference external" href="https://allendowney.github.io/DataQnA/index.html"><em>Data Q&amp;A: Answering the real questions with Python</em></a></p>
+<p>Copyright 2026 <a class="reference external" href="https://allendowney.com">Allen B. Downey</a></p>
+<p>License: <a class="reference external" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International</a></p>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./."
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="immortal_time.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Immortal Time: Complications, Survival, and Multistate Models</p>
+      </div>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-data">The data</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reproducing-the-clusters">Reproducing the clusters</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-the-clusters-are-made-of">What the clusters are made of</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-model-of-the-counts">A model of the counts</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#can-the-pipeline-detect-a-real-grouping">Can the pipeline detect a real grouping?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#each-site-s-own-mix">Each site’s own mix</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#discussion">Discussion</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Allen B. Downey
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2023.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+<div class="extra_footer">
+  <script>new Image().src="https://greenteapress.com/gh.gif?u="+encodeURIComponent(location.href)+"&r="+encodeURIComponent(document.referrer)</script>
+
+</div>
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
