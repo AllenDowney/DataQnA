@@ -16,7 +16,7 @@ jupyter:
 
 # Are Those Clusters Real?
 
-A clustering algorithm always finds clusters, so when we apply one to real data, we have to ask whether the groups it finds tell us something about the world or only something about the algorithm. The usual way to check is to compare the clustering with clusterings of simulated data that have no groups. But that comparison is only as good as its power: if it can't detect groups we know are there, failing to find any doesn't mean much.
+A clustering algorithm always finds clusters, so when we apply one to real data, we have to ask whether the groups it finds tell us something about the world or only something about the algorithm. The usual way to check is to compare the clustering with clusterings of simulated data that have no groups. But that test is only as good as its power: if it can't detect groups we know are there, failing to find any doesn't mean much.
 
 That's my summary of this [question from Cross Validated](https://stats.stackexchange.com/questions/680050), the statistics Q&A site:
 
@@ -26,7 +26,9 @@ That's my summary of this [question from Cross Validated](https://stats.stackexc
 >
 > Does the second approach give real grouping, or is it a side effect of the two-step design? [...] Should I report soft memberships instead of hard labels?
 
-OP did a careful job, and in comments after the first answers, they reported more tests. In the most important one, each simulated site keeps its own number of floods and draws its mix of flood types from a single Dirichlet distribution, so there are no groups. When OP replays the whole process, including the choice of method and number of clusters, the observed clustering is not unusual (p = 0.13). They concluded that neither approach shows groups beyond one smooth population.
+OP did a careful job, and in comments after the first answers, they reported more tests. 
+In the most important one, OP simulated sites with no groups: each simulated site has as many floods as the real one, and its mix of flood types is drawn from a single Dirichlet distribution. 
+When the whole process is replayed, including the choice of method and number of clusters, the observed clustering is not unusual (p = 0.13). They concluded that neither approach shows groups beyond one smooth population.
 
 I agree with most of that, but I think the null test can't support the last step. In this notebook I'll:
 
@@ -68,7 +70,7 @@ from utils import decorate
 
 ## The data
 
-OP posted one row per site. The columns we'll use are `tidal`, which is 1 if the site is on the tidal shoreline, and the number of floods of each type, `n_coast`, `n_rain` and `n_dry`.
+OP posted a dataset with one row per site. The columns we'll use are `tidal`, which is 1 if the site is on the tidal shoreline, and the number of floods of each type, `n_coast`, `n_rain` and `n_dry`.
 
 ```python
 download('https://github.com/AllenDowney/DataQnA/raw/main/data/flood_sites.csv');
@@ -156,7 +158,7 @@ The problem is that at sites with few floods, a zero is often a matter of chance
 0.8**3, 0.8**4, 0.8**6
 ```
 
-The shrinkage keeps the zeros from producing infinite log ratios, but it doesn't change the fact that they separate the sites into groups. And it shrinks toward a mix that represents few of the sites. The citywide mix pools all floods, so it's dominated by the two sites with the most floods, which are mostly dry-weather floods.
+The shrinkage keeps the zeros from producing infinite log ratios, but it doesn't change the fact that they separate the sites into groups. And it shrinks toward a mix that represents few of the sites. OP computes the citywide mix by pooling all floods, so it's dominated by the two sites with the most floods, which are mostly dry-weather floods.
 
 ```python
 g = counts.sum(axis=0) / counts.sum()
@@ -224,13 +226,13 @@ So the sites are not one homogeneous population: tidal and non-tidal sites flood
 
 ## Can the pipeline detect a real grouping?
 
-To find out, I'll simulate data from three models. In each one, every site keeps its own number of floods.
+To find out, I'll simulate data from three models. In each one, a simulated site has as many floods as the real one.
 
-- M0: every site draws its mix from the Dirichlet distribution fitted to all sites. There are no groups, so this is OP's null model.
+- M0: the mix at every site is drawn from the Dirichlet distribution fitted to all sites. There are no groups, so this is OP's null model.
 
-- M1: tidal and non-tidal sites draw their mixes from their own fitted Dirichlet distributions. There are two real groups.
+- M1: the mixes at tidal and non-tidal sites are drawn from separate Dirichlet distributions, each fitted to one kind of site. There are two real groups.
 
-- M2: an easier case for comparison, with three well-separated groups. Each site belongs to a group with probability proportional to OP's group sizes, and draws its mix from a Dirichlet distribution centered on that group's mix, with concentration 20.
+- M2: an easier case for comparison, with three well-separated groups. Each site is assigned to a group with probability proportional to OP's group sizes, and its mix is drawn from a Dirichlet distribution centered on that group's mix, with concentration 20.
 
 ```python
 rng = np.random.default_rng(17)
@@ -260,7 +262,7 @@ def simulate_M2(concentration=20):
 
 For each simulated dataset, I'll run OP's pipeline and record the silhouette and the ARI between the clusters and the true groups. I'll also fit M0 and M1 to the simulated data and record the likelihood ratio statistic, which tests for the tidal grouping directly.
 
-To keep it simple, I'll use k-means with k = 3 every time, rather than replaying OP's choice of method and k, which would make the test less powerful, not more.
+I'll use k-means with k = 3 every time, rather than replaying OP's choice of method and k. Replaying the search widens the distribution of silhouettes under the null model, which generally makes the test less powerful. So fixing k gives the pipeline its best chance: if this version of the test can't detect a grouping, OP's full procedure probably can't either.
 
 ```python
 def run_trial(simulator):
@@ -322,7 +324,7 @@ dry_share = counts[:, 2] / n
 pd.Series(dry_share).groupby(pd.cut(n, [2, 5, 10, 30, 1000])).mean().round(2)
 ```
 
-But OP found that when they replay their choice of method and k in the simulations, the observed clustering is not unusual. Either way, the simulations show that the silhouette test has almost no power to detect a grouping like this one, so failing it is not evidence that the sites form one smooth population.
+But OP found that when they replay their choice of method and k in the simulations, the observed clustering is not unusual. Either way, the simulations show that the silhouette test has almost no power to detect a grouping like this one, so failing is not evidence that the sites form one smooth population.
 
 ## Each site's own mix
 
@@ -394,9 +396,13 @@ For tidal sites with fewer than 10 floods, the intervals are wide, typically mor
 
 OP asked three questions; Christian Hennig's answer addresses the first, about the copula null model for the site features. Here's how this analysis bears on the other two.
 
-Does the second approach give real groups, or is it a side effect of the two-step design? Mostly a side effect, though not quite of the two steps OP worried about. The groups follow the patterns of zero counts, and with 3 to 6 floods at half of the sites, many of those zeros are due to chance. The shrinkage doesn't remove that effect, and it shrinks toward a mix dominated by two sites.
+Does the second approach give real groups, or is it a side effect of the two-step design? Mostly a side effect, though not quite of the two steps OP worried about.
+The groups are mostly defined by which flood types are missing: one group has the sites with no dry-weather floods, one has the sites with no coastal floods, and one has the sites with at least one of each.
+But at a site with few floods, a type can be missing by chance, even if it accounts for a substantial share of the site's mix.
+Half of the sites have 6 or fewer floods, so for many sites, the group they are assigned to is partly a matter of chance.
+The shrinkage doesn't remove that effect, and it shrinks toward a mix dominated by two sites.
 
-Should the null model go back to the flood level? OP's count-level null, with each site keeping its own number of floods, already captures the main problem, which is sampling variation at sites with few floods. But the simulations here show that comparing silhouettes with this null has almost no power: the pipeline could not detect the tidal grouping, which we know is real, and it did poorly even with well-separated groups. So failing the test does not show that the sites form one smooth population. In fact, they don't: tidal and non-tidal sites have different mixes, and a model of the counts detects the difference easily.
+Should the null model go back to the flood level? OP's count-level null, in which each simulated site has as many floods as the real one, already captures the main problem, which is sampling variation at sites with few floods. But the simulations here show that comparing silhouettes with this null has almost no power: the pipeline could not detect the tidal grouping, which we know is real, and it did poorly even with well-separated groups. So failing the test does not show that the sites form one smooth population. In fact, they don't: tidal and non-tidal sites have different mixes, and a model of the counts detects the difference easily.
 
 Should OP report soft memberships instead of hard labels? I would report neither. The posterior distribution of each site's mix shows what the data say about the site, including how little we know about sites with few floods. If the dashboard needs groups, tidal and non-tidal sites are a natural division, known in advance and supported by the counts, with continuous variation within each.
 
