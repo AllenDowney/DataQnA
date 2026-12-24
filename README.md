@@ -62,6 +62,7 @@ Read the articles at **[allendowney.github.io/DataQnA](https://allendowney.githu
 | [Standardization and Normalization](https://allendowney.github.io/DataQnA/standardize.html) | [Run on Colab](https://colab.research.google.com/github/AllenDowney/DataQnA/blob/main/nb/standardize.ipynb) |
 | [Time to a Milestone When You Can't Tell the Subjects Apart](https://allendowney.github.io/DataQnA/unlabeled_litters.html) | [Run on Colab](https://colab.research.google.com/github/AllenDowney/DataQnA/blob/main/nb/unlabeled_litters.ipynb) |
 | [Immortal Time: Complications, Survival, and Multistate Models](https://allendowney.github.io/DataQnA/immortal_time.html) | [Run on Colab](https://colab.research.google.com/github/AllenDowney/DataQnA/blob/main/nb/immortal_time.ipynb) |
+| [Are Those Clusters Real?](https://allendowney.github.io/DataQnA/flood_clusters.html) | [Run on Colab](https://colab.research.google.com/github/AllenDowney/DataQnA/blob/main/nb/flood_clusters.ipynb) |
 
 ## Running the notebooks
 

@@ -5,6 +5,7 @@ pandas
 matplotlib
 seaborn
 scipy
+scikit-learn
 statsmodels
 empiricaldist>=0.10
 xlrd
